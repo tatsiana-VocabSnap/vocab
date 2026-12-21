@@ -23,9 +23,10 @@
   .btn-danger { background: #fee2e2; color: #b91c1c; }
   .btn-sm { padding: 8px 12px; font-size: 13px; width: auto; margin-top: 0; }
   .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
-  .upload-btn { border: 2px dashed #60a5fa; background: #eff6ff; border-radius: 12px; padding: 18px 10px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .upload-btn { position: relative; overflow: hidden; border: 2px dashed #60a5fa; background: #eff6ff; border-radius: 12px; padding: 18px 10px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
   .upload-btn strong { font-size: 14px; color: #1d4ed8; }
   .upload-btn span { font-size: 11px; color: #64748b; }
+  .upload-btn input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 100px; }
   .crop-box { margin-top: 12px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px; }
   .crop-wrap { position: relative; width: 100%; overflow: hidden; border-radius: 8px; background: #0f172a; touch-action: none; user-select: none; }
   .crop-wrap img { display: block; width: 100%; height: auto; pointer-events: none; }
@@ -65,14 +66,16 @@
   .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .pill { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 6px 10px; border-radius: 20px; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
   .pill button { background: none; border: none; color: #ef4444; font-weight: 700; cursor: pointer; font-size: 15px; }
+  .add-phrase-row { display: flex; gap: 6px; margin-top: 10px; }
+  .add-phrase-row input { flex: 1; padding: 9px 10px; font-size: 14px; }
   .hidden { display: none !important; }
 </style>
 </head>
 <body>
 
 <div class="header">
-  <h1>📸 VocabSnap v14</h1>
-  <span class="badge" id="statusBadge">Кроп + ИИ ✅</span>
+  <h1>📸 VocabSnap v16</h1>
+  <span class="badge" id="statusBadge">Фразы + Кроп ✅</span>
 </div>
 
 <div class="container">
@@ -82,8 +85,8 @@
       <div class="card-title">1. Режим распознавания</div>
       <label>Способ обработки фото:</label>
       <select id="providerSelect" onchange="toggleKeyBlock()">
-        <option value="ocr_free">Без ключа (Быстрый OCR-сканер + Словарь)</option>
-        <option value="github">GitHub Models ИИ (токен github_pat_... — видит фразы)</option>
+        <option value="ocr_free">Без ключа (Умный OCR-сканер фраз + Словарь)</option>
+        <option value="github">GitHub Models ИИ (токен github_pat_... — максимум точности)</option>
         <option value="openrouter">OpenRouter ИИ (ключ sk-or-...)</option>
       </select>
 
@@ -108,17 +111,17 @@
     <div class="card">
       <div class="card-title">2. Фото страницы и обрезка полоски со словами</div>
       <div class="upload-grid">
-        <label for="cameraInput" class="upload-btn">
+        <div class="upload-btn">
           <strong>📸 Камера</strong>
           <span>Снять страницу</span>
-        </label>
-        <label for="galleryInput" class="upload-btn">
+          <input type="file" id="cameraInput" accept="image/*" capture="environment" onchange="handleImageSelect(this)">
+        </div>
+        <div class="upload-btn">
           <strong>🖼 Галерея</strong>
           <span>Выбрать фото</span>
-        </label>
+          <input type="file" id="galleryInput" accept="image/*" onchange="handleImageSelect(this)">
+        </div>
       </div>
-      <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleImageSelect(this)">
-      <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="handleImageSelect(this)">
 
       <div id="cropBox" class="crop-box hidden">
         <div style="font-size:13px; font-weight:700; color:#0f172a; margin-bottom:6px;">✂️ Выделите полоску со словами (лишний фон обрежется):</div>
@@ -148,17 +151,21 @@
 
       <div id="scanStatus" class="status-msg"></div>
 
-      <button type="button" class="btn btn-primary" onclick="processPhoto()">✨ Распознать выделенную область</button>
+      <button type="button" class="btn btn-primary" onclick="processPhoto()">✨ Распознать слова и фразы</button>
 
       <div id="detectedWordsBox" class="hidden" style="margin-top:14px;">
-        <label>Найденные слова и фразы (нажмите ✕ чтобы убрать лишние):</label>
+        <label>Найденные слова и выражения (нажмите ✕ чтобы убрать лишние):</label>
         <div id="detectedPills" class="pill-list"></div>
+        <div class="add-phrase-row">
+          <input type="text" id="addCustomPillInput" placeholder="Добавить или поправить фразу...">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="addCustomPill()">➕ Добавить</button>
+        </div>
         <button type="button" class="btn btn-success" onclick="buildCardsFromPills()">📥 Создать карточки с переводом и значениями</button>
       </div>
 
       <div style="margin-top:16px; border-top:1px solid #e2e8f0; padding-top:12px;">
-        <label>Или впишите/вставьте слова вручную (через запятую или с новой строки):</label>
-        <textarea id="manualWordsInput" rows="3" placeholder="например: skip, rollerblade, fly, do a handstand"></textarea>
+        <label>Или впишите/вставьте слова и выражения вручную (через запятую или с новой строки):</label>
+        <textarea id="manualWordsInput" rows="3" placeholder="например: skip, rollerblade, fly, do a handstand, walk, run, carry"></textarea>
         <button type="button" class="btn btn-secondary" onclick="processManualWords()">➕ Создать карточки из текста</button>
       </div>
     </div>
@@ -183,7 +190,7 @@
       <select id="quizType" onchange="startQuiz()">
         <option value="choice">1. Выбрать правильный перевод</option>
         <option value="listen">2. Аудирование (понять на слух)</option>
-        <option value="spell">3. Написать слово по переводу</option>
+        <option value="spell">3. Написать слово/фразу по переводу</option>
       </select>
     </div>
     <div id="quizContainer"></div>
@@ -210,23 +217,23 @@ var studyFlipped = false;
 var currentQuizCard = null;
 
 try {
-  var saved = localStorage.getItem("vocabsnap_cards_v14");
+  var saved = localStorage.getItem("vocabsnap_cards_v16");
   if (saved) cards = JSON.parse(saved);
-  var savedProv = localStorage.getItem("vocabsnap_prov_v14");
+  var savedProv = localStorage.getItem("vocabsnap_prov_v16");
   if (savedProv) document.getElementById("providerSelect").value = savedProv;
-  var savedKey = localStorage.getItem("vocabsnap_key_v14");
+  var savedKey = localStorage.getItem("vocabsnap_key_v16");
   if (savedKey) document.getElementById("apiKeyInput").value = savedKey;
   toggleKeyBlock();
 } catch (e) {}
 
 function saveCards() {
-  try { localStorage.setItem("vocabsnap_cards_v14", JSON.stringify(cards)); } catch (e) {}
+  try { localStorage.setItem("vocabsnap_cards_v16", JSON.stringify(cards)); } catch (e) {}
   document.getElementById("cardsCount").textContent = cards.length;
 }
 
 function toggleKeyBlock() {
   var p = document.getElementById("providerSelect").value;
-  try { localStorage.setItem("vocabsnap_prov_v14", p); } catch (e) {}
+  try { localStorage.setItem("vocabsnap_prov_v16", p); } catch (e) {}
   var kb = document.getElementById("keyBlock");
   if (p === "ocr_free") {
     kb.classList.add("hidden");
@@ -238,7 +245,7 @@ function toggleKeyBlock() {
 
 function saveKey() {
   var val = document.getElementById("apiKeyInput").value.trim();
-  try { localStorage.setItem("vocabsnap_key_v14", val); } catch (e) {}
+  try { localStorage.setItem("vocabsnap_key_v16", val); } catch (e) {}
   showStatus("keySavedMsg", "✅ Ключ сохранён!", "status-ok");
 }
 
@@ -268,27 +275,30 @@ function handleImageSelect(inputEl) {
     return;
   }
   var file = files[0];
-  showStatus("scanStatus", "⏳ Загружаем фото и ищем полоску с текстом...", "status-info");
+  showStatus("scanStatus", "⏳ Загружаем фото (" + Math.round(file.size / 1024) + " КБ)...", "status-info");
 
-  var objUrl = URL.createObjectURL(file);
-  var img = new Image();
-  img.onload = function() {
-    loadedImgObj = img;
-    var prev = document.getElementById("previewImg");
-    prev.src = objUrl;
-    document.getElementById("cropBox").classList.remove("hidden");
-    inputEl.value = "";
-    setTimeout(function() {
-      autoDetectTextBand(img);
-      showStatus("scanStatus", "✅ Фото загружено и автоматически обрезано по тексту! При желании поправьте рамку ползунками и нажмите «Распознать».", "status-ok");
-    }, 80);
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    var img = new Image();
+    img.onload = function() {
+      loadedImgObj = img;
+      var prev = document.getElementById("previewImg");
+      prev.src = ev.target.result;
+      document.getElementById("cropBox").classList.remove("hidden");
+      setTimeout(function() {
+        autoDetectTextBand(img);
+        showStatus("scanStatus", "✅ Фото загружено и обрезано по полоске текста! Нажмите «Распознать слова и фразы».", "status-ok");
+      }, 80);
+    };
+    img.onerror = function() {
+      showStatus("scanStatus", "❌ Формат фото не поддерживается браузером (HEIC/RAW). Сделайте скриншот фото в галерее и выберите его.", "status-err");
+    };
+    img.src = ev.target.result;
   };
-  img.onerror = function() {
-    URL.revokeObjectURL(objUrl);
-    inputEl.value = "";
-    showStatus("scanStatus", "❌ Формат фото не поддерживается браузером (HEIC/RAW). Сделайте скриншот фото в галерее и выберите скриншот.", "status-err");
+  reader.onerror = function() {
+    showStatus("scanStatus", "❌ Не удалось прочитать файл с телефона.", "status-err");
   };
-  img.src = objUrl;
+  reader.readAsDataURL(file);
 }
 
 function autoDetectTextBand(img) {
@@ -417,13 +427,83 @@ function processPhoto() {
   }
 }
 
+function groupWordsIntoPhrases(overlayLines) {
+  var items = [];
+  if (!overlayLines || !overlayLines.length) return items;
+
+  var allWords = [];
+  for (var i = 0; i < overlayLines.length; i++) {
+    var lineWords = overlayLines[i].Words || [];
+    for (var j = 0; j < lineWords.length; j++) {
+      var wObj = lineWords[j];
+      var clean = (wObj.WordText || "").replace(/[^a-zA-ZäöüßÄÖÜàâçéèêëîïôûùüÿñáíóú'-]/g, "").toLowerCase();
+      if (clean.length >= 1) {
+        allWords.push({
+          text: clean,
+          left: wObj.Left || 0,
+          top: wObj.Top || 0,
+          width: wObj.Width || 20,
+          height: wObj.Height || 15,
+          right: (wObj.Left || 0) + (wObj.Width || 20),
+          centerX: (wObj.Left || 0) + (wObj.Width || 20) / 2
+        });
+      }
+    }
+  }
+
+  if (allWords.length === 0) return items;
+
+  var avgH = 0;
+  for (var k = 0; k < allWords.length; k++) avgH += allWords[k].height;
+  avgH = (avgH / allWords.length) || 18;
+
+  // Группируем слова по столбцам/карточкам учебника (если подпись в 2 строки, например "do a" / "handstand", или близко по горизонтали)
+  allWords.sort(function(a, b) {
+    if (Math.abs(a.centerX - b.centerX) > avgH * 2.2) return a.centerX - b.centerX;
+    return a.top - b.top;
+  });
+
+  var clusters = [];
+  for (var m = 0; m < allWords.length; m++) {
+    var cur = allWords[m];
+    var placed = false;
+    for (var c = 0; c < clusters.length; c++) {
+      var cl = clusters[c];
+      var lastW = cl[cl.length - 1];
+      var sameRowClose = Math.abs(cur.top - lastW.top) < avgH * 0.8 && (cur.left - lastW.right) < avgH * 1.3 && (cur.left - lastW.right) > -avgH * 0.5;
+      var nextLineBelow = (cur.top - lastW.top) > avgH * 0.4 && (cur.top - lastW.top) < avgH * 2.2 && Math.abs(cur.centerX - lastW.centerX) < avgH * 2.4;
+      if (sameRowClose || nextLineBelow) {
+        cl.push(cur);
+        placed = true;
+        break;
+      }
+    }
+    if (!placed) clusters.push([cur]);
+  }
+
+  var seen = {};
+  for (var n = 0; n < clusters.length; n++) {
+    clusters[n].sort(function(a, b) {
+      if (Math.abs(a.top - b.top) > avgH * 0.6) return a.top - b.top;
+      return a.left - b.left;
+    });
+    var phrase = clusters[n].map(function(x) { return x.text; }).join(" ").trim();
+    if (phrase.length >= 2 && !seen[phrase]) {
+      seen[phrase] = true;
+      items.push(phrase);
+    }
+    if (items.length >= 25) break;
+  }
+  return items;
+}
+
 function processWithOcrSpace(base64Img) {
   var lang = document.getElementById("langSelect").value;
-  showStatus("scanStatus", "🔍 Читаем текст из выделенной области (5–10 сек)...", "status-info");
+  showStatus("scanStatus", "🔍 Читаем слова и устойчивые выражения (5–10 сек)...", "status-info");
   var formData = new FormData();
   formData.append("base64Image", base64Img);
   formData.append("language", lang);
-  formData.append("isOverlayRequired", "false");
+  formData.append("isOverlayRequired", "true");
   formData.append("OCREngine", "2");
 
   fetch("https://api.ocr.space/parse/image", {
@@ -437,26 +517,31 @@ function processWithOcrSpace(base64Img) {
       var errTxt = (data && data.ErrorMessage) ? String(data.ErrorMessage) : "Сервер не вернул текст";
       throw new Error(errTxt);
     }
-    var raw = data.ParsedResults[0].ParsedText || "";
-    var matches = raw.match(/[a-zA-ZäöüßÄÖÜàâçéèêëîïôûùüÿñáíóú]{2,}/g) || [];
-    var stop = { "the":1,"and":1,"for":1,"are":1,"but":1,"not":1,"you":1,"all":1,"can":1,"her":1,"was":1,"one":1,"our":1,"out":1,"with":1,"that":1,"this":1,"from":1,"they":1,"have":1,"were":1,"what":1,"when":1,"your":1,"said":1,"each":1,"which":1,"their":1,"will":1,"about":1,"there":1,"could":1,"other":1,"into":1 };
-    var unique = [];
-    var seen = {};
-    for (var i = 0; i < matches.length; i++) {
-      var w = matches[i].toLowerCase();
-      if (!stop[w] && !seen[w]) {
-        seen[w] = true;
-        unique.push(w);
+    var res0 = data.ParsedResults[0];
+    var overlayLines = (res0.TextOverlay && res0.TextOverlay.Lines) ? res0.TextOverlay.Lines : [];
+    var unique = groupWordsIntoPhrases(overlayLines);
+
+    if (unique.length === 0) {
+      var raw = res0.ParsedText || "";
+      var lines = raw.split(/[
+]+/);
+      var seen = {};
+      for (var i = 0; i < lines.length; i++) {
+        var cleanLine = lines[i].replace(/[^a-zA-ZäöüßÄÖÜàâçéèêëîïôûùüÿñáíóú\s'-]/g, "").trim().toLowerCase();
+        if (cleanLine.length >= 2 && !seen[cleanLine]) {
+          seen[cleanLine] = true;
+          unique.push(cleanLine);
+        }
       }
-      if (unique.length >= 25) break;
     }
+
     if (unique.length === 0) {
       showStatus("scanStatus", "⚠️ Текст в рамке не найден. Подвиньте ползунки «Верх» и «Низ» так, чтобы слова попали внутрь зелёной рамки.", "status-err");
       return;
     }
     detectedWords = unique;
     renderDetectedPills();
-    showStatus("scanStatus", "✅ Найдено слов: " + unique.length + ". Уберите лишние и нажмите «Создать карточки».", "status-ok");
+    showStatus("scanStatus", "✅ Найдено элементов: " + unique.length + ". Уберите лишние и нажмите «Создать карточки».", "status-ok");
   })
   .catch(function(err) {
     showStatus("scanStatus", "❌ Ошибка сканера: " + err.message + ". Можно вписать слова ниже вручную.", "status-err");
@@ -481,6 +566,15 @@ function removeDetected(idx) {
   renderDetectedPills();
 }
 
+function addCustomPill() {
+  var inp = document.getElementById("addCustomPillInput");
+  var val = inp.value.trim();
+  if (!val) return;
+  detectedWords.push(val);
+  inp.value = "";
+  renderDetectedPills();
+}
+
 function processManualWords() {
   var txt = document.getElementById("manualWordsInput").value.trim();
   if (!txt) return;
@@ -502,7 +596,7 @@ function getLangCode2() {
 function buildCardsFromPills() {
   if (detectedWords.length === 0) return;
   var lang2 = getLangCode2();
-  showStatus("scanStatus", "⏳ Загружаем перевод, значения и примеры для " + detectedWords.length + " слов...", "status-info");
+  showStatus("scanStatus", "⏳ Загружаем перевод, значения и примеры для " + detectedWords.length + " слов/фраз...", "status-info");
   var promises = detectedWords.map(function(word) {
     return fetchWordDetails(word, lang2);
   });
@@ -576,12 +670,12 @@ function processWithVisionAI(provider, base64Img) {
     showStatus("scanStatus", "⚠️ Введите ключ/токен или выберите режим «Без ключа».", "status-err");
     return;
   }
-  showStatus("scanStatus", "🤖 Нейросеть читает выделенную область и переводит слова...", "status-info");
+  showStatus("scanStatus", "🤖 Нейросеть читает слова и целые выражения...", "status-info");
   var endpoint = (provider === "github")
     ? "https://models.inference.ai.azure.com/chat/completions"
     : "https://openrouter.ai/api/v1/chat/completions";
   var modelName = (provider === "github") ? "gpt-4o-mini" : "google/gemini-2.0-flash-exp:free";
-  var promptText = "Extract all vocabulary words and short phrases (like 'do a handstand') from this cropped textbook image. Return ONLY valid JSON array of objects with keys: word, phonetic, translation (in Russian), meanings (array of 2-3 Russian meanings/usages), example (sentence in original language). No markdown.";
+  var promptText = "Extract all vocabulary words and multi-word expressions/phrases (for example 'do a handstand', 'play the guitar', 'wake up') as complete units from this cropped textbook image. Do NOT split phrases into separate words. Return ONLY valid JSON array of objects with keys: word, phonetic, translation (in Russian), meanings (array of 2-3 Russian meanings/usages), example (sentence in original language). No markdown.";
 
   fetch(endpoint, {
     method: "POST",
@@ -665,25 +759,26 @@ function triggerCardPhoto(idx) {
 function onCardImgPicked(inputEl) {
   var files = inputEl.files;
   if (!files || !files[0] || editingCardIndex < 0) return;
-  var objUrl = URL.createObjectURL(files[0]);
-  var img = new Image();
-  img.onload = function() {
-    var canvas = document.createElement("canvas");
-    var scale = img.width > 500 ? (500 / img.width) : 1;
-    canvas.width = Math.round(img.width * scale);
-    canvas.height = Math.round(img.height * scale);
-    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-    cards[editingCardIndex].image = canvas.toDataURL("image/jpeg", 0.75);
-    URL.revokeObjectURL(objUrl);
-    inputEl.value = "";
-    saveCards();
-    renderCards();
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    var img = new Image();
+    img.onload = function() {
+      var canvas = document.createElement("canvas");
+      var scale = img.width > 500 ? (500 / img.width) : 1;
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      cards[editingCardIndex].image = canvas.toDataURL("image/jpeg", 0.75);
+      saveCards();
+      renderCards();
+    };
+    img.src = ev.target.result;
   };
-  img.src = objUrl;
+  reader.readAsDataURL(files[0]);
 }
 
 function editCardTranslation(idx) {
-  var nt = prompt("Введите перевод для слова «" + cards[idx].word + "»:", cards[idx].translation);
+  var nt = prompt("Введите перевод для «" + cards[idx].word + "»:", cards[idx].translation);
   if (nt !== null) {
     cards[idx].translation = nt.trim();
     saveCards();
@@ -787,9 +882,9 @@ function startQuiz() {
   if (type === "spell") {
     box.innerHTML =
       '<div class="card">' +
-        '<div style="font-size:14px; color:#64748b;">Напишите иностранное слово по переводу:</div>' +
+        '<div style="font-size:14px; color:#64748b;">Напишите иностранное слово или фразу по переводу:</div>' +
         '<div style="font-size:22px; font-weight:700; margin:10px 0; color:#2563eb;">' + currentQuizCard.translation + '</div>' +
-        '<input type="text" id="spellAns" placeholder="Введите слово...">' +
+        '<input type="text" id="spellAns" placeholder="Введите ответ...">' +
         '<div id="quizFeedback" class="status-msg"></div>' +
         '<button type="button" class="btn btn-primary" onclick="checkSpell()">Проверить</button>' +
         '<button type="button" class="btn btn-secondary" onclick="startQuiz()">Следующее задание ➡</button>' +
@@ -805,7 +900,7 @@ function startQuiz() {
   opts.sort(function() { return Math.random() - 0.5; });
 
   var promptHtml = (type === "listen")
-    ? '<button type="button" class="btn btn-primary" onclick="speakWord(' + safeW + ',' + safeL + ')">🔊 Прослушать слово</button>'
+    ? '<button type="button" class="btn btn-primary" onclick="speakWord(' + safeW + ',' + safeL + ')">🔊 Прослушать</button>'
     : '<div style="font-size:24px; font-weight:800; margin:10px 0;">' + currentQuizCard.word + '</div>';
 
   var btns = "";
