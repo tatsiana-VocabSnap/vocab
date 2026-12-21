@@ -6,10 +6,11 @@
 <title>VocabSnap — Карточки по фото</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: #f1f5f9; color: #0f172a; padding-bottom: 88px; }
+  body { background: #f1f5f9; color: #0f172a; padding-bottom: 90px; }
   .header { background: #2563eb; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
   .header h1 { font-size: 19px; font-weight: 700; }
-  .badge { font-size: 12px; background: #16a34a; color: #fff; padding: 4px 10px; border-radius: 12px; font-weight: 600; }
+  .badge { font-size: 12px; background: #eab308; color: #0f172a; padding: 4px 10px; border-radius: 12px; font-weight: 700; }
+  .badge.ok { background: #16a34a; color: #fff; }
   .container { max-width: 680px; margin: 0 auto; padding: 14px; }
   .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
   .card-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: #0f172a; }
@@ -22,10 +23,9 @@
   .btn-secondary { background: #e2e8f0; color: #1e293b; }
   .btn-danger { background: #fee2e2; color: #b91c1c; }
   .btn-sm { padding: 8px 12px; font-size: 13px; width: auto; margin-top: 0; }
-  .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
-  .upload-btn { border: 2px dashed #60a5fa; background: #eff6ff; border-radius: 12px; padding: 18px 10px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-  .upload-btn strong { font-size: 14px; color: #1d4ed8; }
-  .upload-btn span { font-size: 11px; color: #64748b; }
+  .file-box { border: 2px dashed #60a5fa; background: #eff6ff; border-radius: 12px; padding: 14px; margin-top: 8px; }
+  .file-box-title { font-size: 14px; font-weight: 700; color: #1d4ed8; margin-bottom: 8px; }
+  .native-file-input { width: 100%; padding: 10px; background: #fff; border: 1px solid #93c5fd; border-radius: 8px; font-size: 15px; color: #0f172a; display: block; }
   .crop-box { margin-top: 12px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px; }
   .crop-wrap { position: relative; width: 100%; overflow: hidden; border-radius: 8px; background: #0f172a; }
   .crop-wrap img { display: block; width: 100%; height: auto; pointer-events: none; }
@@ -38,7 +38,7 @@
   .slider-row span { min-width: 92px; font-weight: 600; }
   .slider-row input[type="range"] { flex: 1; accent-color: #2563eb; height: 26px; }
   .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-  .status-msg { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14px; display: none; line-height: 1.4; }
+  .status-msg { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14px; display: none; line-height: 1.4; word-break: break-word; }
   .status-info { background: #e0f2fe; color: #0369a1; display: block; }
   .status-err { background: #fee2e2; color: #b91c1c; display: block; }
   .status-ok { background: #dcfce7; color: #15803d; display: block; }
@@ -73,17 +73,17 @@
 <body>
 
 <div class="header">
-  <h1>📸 VocabSnap v17</h1>
-  <span class="badge" id="statusBadge">Готово ✅</span>
+  <h1>📸 VocabSnap v19</h1>
+  <span class="badge" id="statusBadge">Загрузка...</span>
 </div>
 
 <div class="container">
 
   <div id="sec-scan" class="section active">
     <div class="card">
-      <div class="card-title">1. Режим распознавания</div>
+      <div class="card-title">1. Режим распознавания (Английский язык)</div>
       <label>Способ обработки фото:</label>
-      <select id="providerSelect">
+      <select id="providerSelect" onchange="vsToggleKey()">
         <option value="ocr_free">Без ключа (Сканер фраз + Словарь)</option>
         <option value="github">GitHub Models ИИ (токен github_pat_...)</option>
       </select>
@@ -92,34 +92,20 @@
         <label>Токен GitHub (github_pat_...):</label>
         <div style="display:flex; gap:8px;">
           <input type="password" id="apiKeyInput" placeholder="github_pat_...">
-          <button type="button" id="saveKeyBtn" class="btn btn-success btn-sm">💾 Сохранить</button>
+          <button type="button" class="btn btn-success btn-sm" onclick="vsSaveKey()">💾 Сохранить</button>
         </div>
         <div id="keySavedMsg" class="status-msg"></div>
       </div>
-
-      <label>Язык книги:</label>
-      <select id="langSelect">
-        <option value="eng">Английский (English)</option>
-        <option value="ger">Немецкий (Deutsch)</option>
-        <option value="fre">Французский (Français)</option>
-        <option value="spa">Испанский (Español)</option>
-      </select>
     </div>
 
     <div class="card">
       <div class="card-title">2. Фото страницы или список слов</div>
-      <div class="upload-grid">
-        <button type="button" id="btnOpenCamera" class="upload-btn">
-          <strong>📸 Камера</strong>
-          <span>Снять страницу</span>
-        </button>
-        <button type="button" id="btnOpenGallery" class="upload-btn">
-          <strong>🖼 Галерея</strong>
-          <span>Выбрать фото</span>
-        </button>
+
+      <div class="file-box">
+        <div class="file-box-title">📂 Выберите фото из галереи или камеры:</div>
+        <input type="file" id="nativePhotoInput" class="native-file-input" onchange="vsOnFileChange(this)">
+        <button type="button" class="btn btn-secondary btn-sm" style="margin-top:8px; width:100%;" onclick="vsForceReadFile()">🔄 Нажмите сюда, если выбрали фото, но оно не появилось</button>
       </div>
-      <input type="file" id="cameraInput" accept="image/*" capture="environment" style="position:fixed; left:-9999px; opacity:0;">
-      <input type="file" id="galleryInput" accept="image/*" style="position:fixed; left:-9999px; opacity:0;">
 
       <div id="cropBox" class="crop-box hidden">
         <div style="font-size:13px; font-weight:700; color:#0f172a; margin-bottom:6px;">✂️ Выделите полоску со словами:</div>
@@ -130,41 +116,41 @@
           <div id="cropFrame" class="crop-frame"></div>
         </div>
         <div class="preset-row">
-          <button type="button" id="presetAuto" class="btn btn-secondary btn-sm">✨ Авто-поиск</button>
-          <button type="button" id="presetBottom" class="btn btn-secondary btn-sm">⬇ Низ</button>
-          <button type="button" id="presetCenter" class="btn btn-secondary btn-sm">⬌ Середина</button>
-          <button type="button" id="presetFull" class="btn btn-secondary btn-sm">🖼 Весь кадр</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="vsSetPreset('auto')">✨ Авто-поиск</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="vsSetPreset('bottom')">⬇ Низ</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="vsSetPreset('center')">⬌ Середина</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="vsSetPreset('full')">🖼 Весь кадр</button>
         </div>
         <div class="sliders">
           <div class="slider-row">
             <span>Верх: <b id="topPct">0%</b></span>
-            <input type="range" id="topSlider" min="0" max="90" value="0">
+            <input type="range" id="topSlider" min="0" max="90" value="0" oninput="vsUpdateCrop()">
           </div>
           <div class="slider-row">
             <span>Низ: <b id="botPct">100%</b></span>
-            <input type="range" id="botSlider" min="10" max="100" value="100">
+            <input type="range" id="botSlider" min="10" max="100" value="100" oninput="vsUpdateCrop()">
           </div>
         </div>
       </div>
 
       <div id="scanStatus" class="status-msg"></div>
 
-      <button type="button" id="btnProcessPhoto" class="btn btn-primary">✨ Распознать слова и фразы</button>
+      <button type="button" class="btn btn-primary" onclick="vsProcessPhoto()">✨ Распознать слова и фразы</button>
 
       <div id="detectedWordsBox" class="hidden" style="margin-top:14px;">
         <label>Найденные слова и выражения (нажмите ✕ чтобы убрать лишние):</label>
         <div id="detectedPills" class="pill-list"></div>
         <div class="add-phrase-row">
           <input type="text" id="addCustomPillInput" placeholder="Добавить или поправить фразу...">
-          <button type="button" id="btnAddPill" class="btn btn-secondary btn-sm">➕ Добавить</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="vsAddPill()">➕ Добавить</button>
         </div>
-        <button type="button" id="btnBuildCards" class="btn btn-success">📥 Создать карточки с переводом и значениями</button>
+        <button type="button" class="btn btn-success" onclick="vsBuildCards()">📥 Создать карточки с переводом и значениями</button>
       </div>
 
       <div style="margin-top:16px; border-top:1px solid #e2e8f0; padding-top:12px;">
         <label>Или впишите/вставьте слова и выражения вручную (через запятую или с новой строки):</label>
         <textarea id="manualWordsInput" rows="3" placeholder="например: skip, rollerblade, fly, do a handstand, walk, run, carry"></textarea>
-        <button type="button" id="btnManualCreate" class="btn btn-secondary">➕ Создать карточки из текста</button>
+        <button type="button" class="btn btn-secondary" onclick="vsManualCreate()">➕ Создать карточки из текста</button>
       </div>
     </div>
   </div>
@@ -172,7 +158,7 @@
   <div id="sec-cards" class="section">
     <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
       <span style="font-weight:700;">Мои карточки (<span id="cardsCount">0</span>)</span>
-      <button type="button" id="btnClearCards" class="btn btn-danger btn-sm">🗑 Очистить</button>
+      <button type="button" class="btn btn-danger btn-sm" onclick="vsClearCards()">🗑 Очистить</button>
     </div>
     <div id="cardsList"></div>
   </div>
@@ -185,7 +171,7 @@
     <div class="card">
       <div class="card-title">Тренировка и задания</div>
       <label>Тип задания:</label>
-      <select id="quizType">
+      <select id="quizType" onchange="vsStartQuiz()">
         <option value="choice">1. Выбрать правильный перевод</option>
         <option value="listen">2. Аудирование (понять на слух)</option>
         <option value="spell">3. Написать слово/фразу по переводу</option>
@@ -196,889 +182,778 @@
 
 </div>
 
-<input type="file" id="cardImgUpload" accept="image/*" style="position:fixed; left:-9999px; opacity:0;">
+<input type="file" id="cardImgUpload" accept="image/*" style="position:fixed; left:-9999px; opacity:0;" onchange="vsOnCardImg(this)">
 
 <div class="tab-bar">
-  <button type="button" class="tab-btn active" id="tab-scan"><span class="tab-icon">📷</span>Сканер</button>
-  <button type="button" class="tab-btn" id="tab-cards"><span class="tab-icon">🗂</span>Карточки</button>
-  <button type="button" class="tab-btn" id="tab-study"><span class="tab-icon">🧠</span>Учить</button>
-  <button type="button" class="tab-btn" id="tab-quiz"><span class="tab-icon">✍️</span>Задания</button>
+  <button type="button" class="tab-btn active" id="tab-scan" onclick="vsTab('scan')"><span class="tab-icon">📷</span>Сканер</button>
+  <button type="button" class="tab-btn" id="tab-cards" onclick="vsTab('cards')"><span class="tab-icon">🗂</span>Карточки</button>
+  <button type="button" class="tab-btn" id="tab-study" onclick="vsTab('study')"><span class="tab-icon">🧠</span>Учить</button>
+  <button type="button" class="tab-btn" id="tab-quiz" onclick="vsTab('quiz')"><span class="tab-icon">✍️</span>Задания</button>
 </div>
 
 <script>
-(function() {
-  var cards = [];
-  var detectedWords = [];
-  var loadedImgObj = null;
-  var editingCardIndex = -1;
-  var studyIndex = 0;
-  var studyFlipped = false;
-  var currentQuizCard = null;
+var vsCards = [];
+var vsDetected = [];
+var vsImgObj = null;
+var vsEditIdx = -1;
+var vsStudyIdx = 0;
+var vsFlipped = false;
+var vsQuizCard = null;
+var vsLastSig = "";
 
-  function byId(id) { return document.getElementById(id); }
-
-  function showStatus(id, text, cls) {
-    var el = byId(id);
-    if (!el) return;
-    el.textContent = text;
-    el.className = "status-msg " + cls;
+window.onerror = function(msg, url, line) {
+  var el = document.getElementById("scanStatus");
+  if (el) {
+    el.textContent = "Ошибка скрипта (стр. " + line + "): " + msg;
+    el.className = "status-msg status-err";
   }
+};
 
-  function saveCards() {
-    try { localStorage.setItem("vocabsnap_cards_v17", JSON.stringify(cards)); } catch (e) {}
-    byId("cardsCount").textContent = cards.length;
+function vsStatus(id, text, cls) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text;
+  el.className = "status-msg " + cls;
+}
+
+function vsSaveCards() {
+  try { localStorage.setItem("vocabsnap_cards_v19", JSON.stringify(vsCards)); } catch (e) {}
+  var cnt = document.getElementById("cardsCount");
+  if (cnt) cnt.textContent = vsCards.length;
+}
+
+function vsToggleKey() {
+  var p = document.getElementById("providerSelect").value;
+  try { localStorage.setItem("vocabsnap_prov_v19", p); } catch (e) {}
+  var kb = document.getElementById("keyBlock");
+  if (p === "ocr_free") kb.classList.add("hidden");
+  else kb.classList.remove("hidden");
+}
+
+function vsSaveKey() {
+  var val = document.getElementById("apiKeyInput").value.trim();
+  try { localStorage.setItem("vocabsnap_key_v19", val); } catch (e) {}
+  vsStatus("keySavedMsg", "✅ Токен сохранён!", "status-ok");
+}
+
+function vsTab(name) {
+  var tabs = ["scan", "cards", "study", "quiz"];
+  for (var i = 0; i < tabs.length; i++) {
+    document.getElementById("sec-" + tabs[i]).classList.remove("active");
+    document.getElementById("tab-" + tabs[i]).classList.remove("active");
   }
+  document.getElementById("sec-" + name).classList.add("active");
+  document.getElementById("tab-" + name).classList.add("active");
+  if (name === "cards") vsRenderCards();
+  if (name === "study") vsRenderStudy();
+  if (name === "quiz") vsStartQuiz();
+}
 
-  function toggleKeyBlock() {
-    var p = byId("providerSelect").value;
-    try { localStorage.setItem("vocabsnap_prov_v17", p); } catch (e) {}
-    var kb = byId("keyBlock");
-    if (p === "ocr_free") {
-      kb.classList.add("hidden");
-    } else {
-      kb.classList.remove("hidden");
-    }
+function vsOnFileChange(inp) {
+  if (!inp || !inp.files || !inp.files[0]) return;
+  var f = inp.files[0];
+  var sig = f.name + "_" + f.size + "_" + f.lastModified;
+  vsLastSig = sig;
+  vsReadFile(f);
+}
+
+function vsForceReadFile() {
+  var inp = document.getElementById("nativePhotoInput");
+  if (!inp || !inp.files || !inp.files[0]) {
+    vsStatus("scanStatus", "⚠️ Файл не передан галереей. Нажмите «Выберите файл» сверху ещё раз или впишите слова вручную ниже.", "status-err");
+    return;
   }
+  vsReadFile(inp.files[0]);
+}
 
-  function saveKey() {
-    var val = byId("apiKeyInput").value.trim();
-    try { localStorage.setItem("vocabsnap_key_v17", val); } catch (e) {}
-    showStatus("keySavedMsg", "✅ Токен сохранён!", "status-ok");
+function vsReadFile(file) {
+  var kb = Math.round((file.size || 0) / 1024);
+  vsStatus("scanStatus", "⏳ Загружаем фото (" + kb + " КБ)...", "status-info");
+  if (file.size === 0) {
+    vsStatus("scanStatus", "❌ Файл в облаке (0 КБ). Сохраните фото на телефон или сделайте скриншот.", "status-err");
+    return;
   }
-
-  function switchTab(name) {
-    var tabs = ["scan", "cards", "study", "quiz"];
-    for (var i = 0; i < tabs.length; i++) {
-      byId("sec-" + tabs[i]).classList.remove("active");
-      byId("tab-" + tabs[i]).classList.remove("active");
-    }
-    byId("sec-" + name).classList.add("active");
-    byId("tab-" + name).classList.add("active");
-    if (name === "cards") renderCards();
-    if (name === "study") renderStudy();
-    if (name === "quiz") startQuiz();
-  }
-
-  function handleImageSelect(inputEl) {
-    var files = inputEl.files;
-    if (!files || !files[0]) {
-      showStatus("scanStatus", "⚠️ Файл не выбран.", "status-err");
-      return;
-    }
-    var file = files[0];
-    showStatus("scanStatus", "⏳ Загружаем фото (" + Math.round(file.size / 1024) + " КБ)...", "status-info");
-
-    var reader = new FileReader();
-    reader.onload = function(ev) {
-      var img = new Image();
-      img.onload = function() {
-        loadedImgObj = img;
-        var prev = byId("previewImg");
-        prev.src = ev.target.result;
-        byId("cropBox").classList.remove("hidden");
-        setTimeout(function() {
-          autoDetectTextBand(img);
-          showStatus("scanStatus", "✅ Фото загружено и обрезано по полоске текста! Нажмите «Распознать слова и фразы».", "status-ok");
-        }, 100);
-      };
-      img.onerror = function() {
-        showStatus("scanStatus", "❌ Формат фото не поддерживается браузером (HEIC/RAW). Сделайте скриншот фото в галерее и выберите скриншот.", "status-err");
-      };
-      img.src = ev.target.result;
+  var url = "";
+  try { url = URL.createObjectURL(file); } catch (e) {}
+  if (url) {
+    var img = new Image();
+    img.onload = function() {
+      vsImgObj = img;
+      var prev = document.getElementById("previewImg");
+      prev.src = url;
+      document.getElementById("cropBox").classList.remove("hidden");
+      setTimeout(function() {
+        vsAutoCrop(img);
+        vsStatus("scanStatus", "✅ Фото загружено (" + img.width + "×" + img.height + ")! Нажмите «Распознать слова и фразы».", "status-ok");
+      }, 100);
     };
-    reader.onerror = function() {
-      showStatus("scanStatus", "❌ Не удалось прочитать файл с телефона.", "status-err");
+    img.onerror = function() {
+      vsReadViaReader(file);
     };
-    reader.readAsDataURL(file);
+    img.src = url;
+  } else {
+    vsReadViaReader(file);
   }
+}
 
-  function autoDetectTextBand(img) {
-    try {
-      var c = document.createElement("canvas");
-      var w = 160;
-      var h = Math.max(40, Math.round(img.height * (w / img.width)));
-      c.width = w;
-      c.height = h;
-      var ctx = c.getContext("2d");
-      ctx.drawImage(img, 0, 0, w, h);
-      var data = ctx.getImageData(0, 0, w, h).data;
+function vsReadViaReader(file) {
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    var img = new Image();
+    img.onload = function() {
+      vsImgObj = img;
+      var prev = document.getElementById("previewImg");
+      prev.src = ev.target.result;
+      document.getElementById("cropBox").classList.remove("hidden");
+      setTimeout(function() {
+        vsAutoCrop(img);
+        vsStatus("scanStatus", "✅ Фото загружено! Нажмите «Распознать слова и фразы».", "status-ok");
+      }, 100);
+    };
+    img.onerror = function() {
+      vsStatus("scanStatus", "❌ Формат фото не поддерживается (HEIC/RAW). Сделайте скриншот фото и выберите его.", "status-err");
+    };
+    img.src = ev.target.result;
+  };
+  reader.onerror = function() {
+    vsStatus("scanStatus", "❌ Ошибка чтения файла с устройства.", "status-err");
+  };
+  reader.readAsDataURL(file);
+}
 
-      var rowScores = [];
-      var maxScore = 0;
-      for (var y = 0; y < h; y++) {
-        var brightCount = 0;
-        var edgeSum = 0;
-        for (var x = 1; x < w; x++) {
-          var idx = (y * w + x) * 4;
-          var pIdx = (y * w + (x - 1)) * 4;
-          var lum = (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
-          var pLum = (data[pIdx] + data[pIdx + 1] + data[pIdx + 2]) / 3;
-          if (lum > 145) brightCount++;
-          edgeSum += Math.abs(lum - pLum);
-        }
-        var score = (brightCount / w) * 100 + (edgeSum / w) * 1.4;
-        rowScores.push(score);
-        if (score > maxScore) maxScore = score;
+function vsAutoCrop(img) {
+  try {
+    var c = document.createElement("canvas");
+    var w = 160;
+    var h = Math.max(40, Math.round(img.height * (w / img.width)));
+    c.width = w;
+    c.height = h;
+    var ctx = c.getContext("2d");
+    ctx.drawImage(img, 0, 0, w, h);
+    var data = ctx.getImageData(0, 0, w, h).data;
+    var scores = [];
+    var maxS = 0;
+    for (var y = 0; y < h; y++) {
+      var bright = 0;
+      var edge = 0;
+      for (var x = 1; x < w; x++) {
+        var idx = (y * w + x) * 4;
+        var pIdx = (y * w + (x - 1)) * 4;
+        var lum = (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
+        var pLum = (data[pIdx] + data[pIdx + 1] + data[pIdx + 2]) / 3;
+        if (lum > 145) bright++;
+        edge += Math.abs(lum - pLum);
       }
-
-      var threshold = maxScore * 0.58;
-      var firstY = -1;
-      var lastY = -1;
-      for (var y2 = 0; y2 < h; y2++) {
-        if (rowScores[y2] >= threshold) {
-          if (firstY === -1) firstY = y2;
-          lastY = y2;
-        }
-      }
-
-      if (firstY !== -1 && lastY > firstY) {
-        var topPct = Math.max(0, Math.floor((firstY / h) * 100) - 4);
-        var botPct = Math.min(100, Math.ceil((lastY / h) * 100) + 4);
-        if (botPct - topPct >= 12 && botPct - topPct <= 85) {
-          byId("topSlider").value = topPct;
-          byId("botSlider").value = botPct;
-          updateCropUI();
-          return;
-        }
-      }
-    } catch (e) {}
-    setCropPreset("full");
-  }
-
-  function setCropPreset(mode) {
-    var t = 0, b = 100;
-    if (mode === "auto" && loadedImgObj) {
-      autoDetectTextBand(loadedImgObj);
-      return;
-    } else if (mode === "bottom") {
-      t = 55; b = 100;
-    } else if (mode === "center") {
-      t = 25; b = 75;
+      var sc = (bright / w) * 100 + (edge / w) * 1.4;
+      scores.push(sc);
+      if (sc > maxS) maxS = sc;
     }
-    byId("topSlider").value = t;
-    byId("botSlider").value = b;
-    updateCropUI();
-  }
-
-  function updateCropUI() {
-    var topVal = parseInt(byId("topSlider").value, 10);
-    var botVal = parseInt(byId("botSlider").value, 10);
-    if (botVal <= topVal + 8) {
-      if (topVal > 85) { topVal = 85; byId("topSlider").value = 85; }
-      botVal = Math.min(100, topVal + 10);
-      byId("botSlider").value = botVal;
-    }
-    byId("topPct").textContent = topVal + "%";
-    byId("botPct").textContent = botVal + "%";
-
-    var wrap = byId("cropWrap");
-    var totalH = wrap.clientHeight || 200;
-    var topPx = Math.round((topVal / 100) * totalH);
-    var botPx = Math.round((botVal / 100) * totalH);
-
-    byId("shadeTop").style.height = topPx + "px";
-    byId("shadeBottom").style.height = Math.max(0, totalH - botPx) + "px";
-    var frame = byId("cropFrame");
-    frame.style.top = topPx + "px";
-    frame.style.height = Math.max(10, botPx - topPx) + "px";
-  }
-
-  function getCroppedBase64() {
-    if (!loadedImgObj) return "";
-    var topVal = parseInt(byId("topSlider").value, 10) / 100;
-    var botVal = parseInt(byId("botSlider").value, 10) / 100;
-    var sy = Math.round(loadedImgObj.height * topVal);
-    var sh = Math.max(20, Math.round(loadedImgObj.height * (botVal - topVal)));
-    var sw = loadedImgObj.width;
-
-    var maxW = 1200;
-    var scale = sw > maxW ? (maxW / sw) : 1;
-    var cw = Math.round(sw * scale);
-    var ch = Math.round(sh * scale);
-
-    var canvas = document.createElement("canvas");
-    canvas.width = cw;
-    canvas.height = ch;
-    var ctx = canvas.getContext("2d");
-    ctx.drawImage(loadedImgObj, 0, sy, sw, sh, 0, 0, cw, ch);
-    return canvas.toDataURL("image/jpeg", 0.85);
-  }
-
-  function processPhoto() {
-    if (!loadedImgObj) {
-      showStatus("scanStatus", "⚠️ Сначала нажмите «Камера» или «Галерея» и выберите фото.", "status-err");
-      return;
-    }
-    var cropped = getCroppedBase64();
-    var provider = byId("providerSelect").value;
-    if (provider === "ocr_free") {
-      processWithOcrSpace(cropped);
-    } else {
-      processWithGitHubAI(cropped);
-    }
-  }
-
-  function groupWordsIntoPhrases(overlayLines) {
-    var items = [];
-    if (!overlayLines || !overlayLines.length) return items;
-
-    var allWords = [];
-    for (var i = 0; i < overlayLines.length; i++) {
-      var lineWords = overlayLines[i].Words || [];
-      for (var j = 0; j < lineWords.length; j++) {
-        var wObj = lineWords[j];
-        var clean = (wObj.WordText || "").replace(/[^a-zA-ZäöüßÄÖÜàâçéèêëîïôûùüÿñáíóú'-]/g, "").toLowerCase();
-        if (clean.length >= 1) {
-          allWords.push({
-            text: clean,
-            left: wObj.Left || 0,
-            top: wObj.Top || 0,
-            width: wObj.Width || 20,
-            height: wObj.Height || 15,
-            right: (wObj.Left || 0) + (wObj.Width || 20),
-            centerX: (wObj.Left || 0) + (wObj.Width || 20) / 2
-          });
-        }
+    var thr = maxS * 0.58;
+    var fY = -1;
+    var lY = -1;
+    for (var y2 = 0; y2 < h; y2++) {
+      if (scores[y2] >= thr) {
+        if (fY === -1) fY = y2;
+        lY = y2;
       }
     }
-
-    if (allWords.length === 0) return items;
-
-    var avgH = 0;
-    for (var k = 0; k < allWords.length; k++) avgH += allWords[k].height;
-    avgH = (avgH / allWords.length) || 18;
-
-    allWords.sort(function(a, b) {
-      if (Math.abs(a.centerX - b.centerX) > avgH * 2.2) return a.centerX - b.centerX;
-      return a.top - b.top;
-    });
-
-    var clusters = [];
-    for (var m = 0; m < allWords.length; m++) {
-      var cur = allWords[m];
-      var placed = false;
-      for (var c = 0; c < clusters.length; c++) {
-        var cl = clusters[c];
-        var lastW = cl[cl.length - 1];
-        var sameRowClose = Math.abs(cur.top - lastW.top) < avgH * 0.8 && (cur.left - lastW.right) < avgH * 1.3 && (cur.left - lastW.right) > -avgH * 0.5;
-        var nextLineBelow = (cur.top - lastW.top) > avgH * 0.4 && (cur.top - lastW.top) < avgH * 2.2 && Math.abs(cur.centerX - lastW.centerX) < avgH * 2.4;
-        if (sameRowClose || nextLineBelow) {
-          cl.push(cur);
-          placed = true;
-          break;
-        }
-      }
-      if (!placed) clusters.push([cur]);
-    }
-
-    var seen = {};
-    for (var n = 0; n < clusters.length; n++) {
-      clusters[n].sort(function(a, b) {
-        if (Math.abs(a.top - b.top) > avgH * 0.6) return a.top - b.top;
-        return a.left - b.left;
-      });
-      var phrase = clusters[n].map(function(x) { return x.text; }).join(" ").trim();
-      if (phrase.length >= 2 && !seen[phrase]) {
-        seen[phrase] = true;
-        items.push(phrase);
-      }
-      if (items.length >= 25) break;
-    }
-    return items;
-  }
-
-  function processWithOcrSpace(base64Img) {
-    var lang = byId("langSelect").value;
-    showStatus("scanStatus", "🔍 Читаем слова и устойчивые выражения (5–10 сек)...", "status-info");
-    var formData = new FormData();
-    formData.append("base64Image", base64Img);
-    formData.append("language", lang);
-    formData.append("isOverlayRequired", "true");
-    formData.append("OCREngine", "2");
-
-    fetch("https://api.ocr.space/parse/image", {
-      method: "POST",
-      headers: { "apikey": "helloworld" },
-      body: formData
-    })
-    .then(function(r) { return r.json(); })
-    .then(function(data) {
-      if (!data || !data.ParsedResults || !data.ParsedResults[0]) {
-        var errTxt = (data && data.ErrorMessage) ? String(data.ErrorMessage) : "Сервер не вернул текст";
-        throw new Error(errTxt);
-      }
-      var res0 = data.ParsedResults[0];
-      var overlayLines = (res0.TextOverlay && res0.TextOverlay.Lines) ? res0.TextOverlay.Lines : [];
-      var unique = groupWordsIntoPhrases(overlayLines);
-
-      if (unique.length === 0) {
-        var raw = res0.ParsedText || "";
-        var lines = raw.split(/[
-]+/);
-        var seen = {};
-        for (var i = 0; i < lines.length; i++) {
-          var cleanLine = lines[i].replace(/[^a-zA-ZäöüßÄÖÜàâçéèêëîïôûùüÿñáíóú\s'-]/g, "").trim().toLowerCase();
-          if (cleanLine.length >= 2 && !seen[cleanLine]) {
-            seen[cleanLine] = true;
-            unique.push(cleanLine);
-          }
-        }
-      }
-
-      if (unique.length === 0) {
-        showStatus("scanStatus", "⚠️ Текст в рамке не найден. Подвиньте ползунки «Верх» и «Низ» так, чтобы слова попали внутрь зелёной рамки.", "status-err");
+    if (fY !== -1 && lY > fY) {
+      var tPct = Math.max(0, Math.floor((fY / h) * 100) - 4);
+      var bPct = Math.min(100, Math.ceil((lY / h) * 100) + 4);
+      if (bPct - tPct >= 12 && bPct - tPct <= 85) {
+        document.getElementById("topSlider").value = tPct;
+        document.getElementById("botSlider").value = bPct;
+        vsUpdateCrop();
         return;
       }
-      detectedWords = unique;
-      renderDetectedPills();
-      showStatus("scanStatus", "✅ Найдено элементов: " + unique.length + ". Уберите лишние и нажмите «Создать карточки».", "status-ok");
-    })
-    .catch(function(err) {
-      showStatus("scanStatus", "❌ Ошибка сканера: " + err.message + ". Можно вписать слова ниже вручную.", "status-err");
-    });
-  }
-
-  function renderDetectedPills() {
-    var box = byId("detectedWordsBox");
-    var list = byId("detectedPills");
-    box.classList.remove("hidden");
-    list.innerHTML = "";
-    for (var i = 0; i < detectedWords.length; i++) {
-      (function(idx) {
-        var span = document.createElement("span");
-        span.className = "pill";
-        span.appendChild(document.createTextNode(detectedWords[idx] + " "));
-        var delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.textContent = "✕";
-        delBtn.onclick = function() {
-          detectedWords.splice(idx, 1);
-          renderDetectedPills();
-        };
-        span.appendChild(delBtn);
-        list.appendChild(span);
-      })(i);
     }
-  }
+  } catch (e) {}
+  vsSetPreset("full");
+}
 
-  function addCustomPill() {
-    var inp = byId("addCustomPillInput");
-    var val = inp.value.trim();
-    if (!val) return;
-    detectedWords.push(val);
-    inp.value = "";
-    renderDetectedPills();
+function vsSetPreset(mode) {
+  var t = 0;
+  var b = 100;
+  if (mode === "auto" && vsImgObj) {
+    vsAutoCrop(vsImgObj);
+    return;
+  } else if (mode === "bottom") {
+    t = 55;
+    b = 100;
+  } else if (mode === "center") {
+    t = 25;
+    b = 75;
   }
+  document.getElementById("topSlider").value = t;
+  document.getElementById("botSlider").value = b;
+  vsUpdateCrop();
+}
 
-  function processManualWords() {
-    var txt = byId("manualWordsInput").value.trim();
-    if (!txt) {
-      showStatus("scanStatus", "⚠️ Введите хотя бы одно слово или выражение в поле ниже.", "status-err");
-      return;
+function vsUpdateCrop() {
+  var tVal = parseInt(document.getElementById("topSlider").value, 10);
+  var bVal = parseInt(document.getElementById("botSlider").value, 10);
+  if (bVal <= tVal + 8) {
+    if (tVal > 85) {
+      tVal = 85;
+      document.getElementById("topSlider").value = 85;
     }
-    var parts = txt.split(/[
-,;]+/);
-    detectedWords = [];
-    for (var i = 0; i < parts.length; i++) {
-      var w = parts[i].trim();
-      if (w) detectedWords.push(w);
-    }
-    if (detectedWords.length === 0) {
-      showStatus("scanStatus", "⚠️ Не удалось распознать слова в тексте.", "status-err");
-      return;
-    }
-    buildCardsFromPills();
+    bVal = Math.min(100, tVal + 10);
+    document.getElementById("botSlider").value = bVal;
   }
+  document.getElementById("topPct").textContent = tVal + "%";
+  document.getElementById("botPct").textContent = bVal + "%";
+  var wrap = document.getElementById("cropWrap");
+  var totalH = wrap.clientHeight || 200;
+  var topPx = Math.round((tVal / 100) * totalH);
+  var botPx = Math.round((bVal / 100) * totalH);
+  document.getElementById("shadeTop").style.height = topPx + "px";
+  document.getElementById("shadeBottom").style.height = Math.max(0, totalH - botPx) + "px";
+  var frame = document.getElementById("cropFrame");
+  frame.style.top = topPx + "px";
+  frame.style.height = Math.max(10, botPx - topPx) + "px";
+}
 
-  function getLangCode2() {
-    var map = { "eng": "en", "ger": "de", "fre": "fr", "spa": "es" };
-    return map[byId("langSelect").value] || "en";
+function vsGetCroppedBase64() {
+  if (!vsImgObj) return "";
+  var tVal = parseInt(document.getElementById("topSlider").value, 10) / 100;
+  var bVal = parseInt(document.getElementById("botSlider").value, 10) / 100;
+  var sy = Math.round(vsImgObj.height * tVal);
+  var sh = Math.max(20, Math.round(vsImgObj.height * (bVal - tVal)));
+  var sw = vsImgObj.width;
+  var maxW = 1200;
+  var scale = sw > maxW ? (maxW / sw) : 1;
+  var cw = Math.round(sw * scale);
+  var ch = Math.round(sh * scale);
+  var canvas = document.createElement("canvas");
+  canvas.width = cw;
+  canvas.height = ch;
+  var ctx = canvas.getContext("2d");
+  ctx.drawImage(vsImgObj, 0, sy, sw, sh, 0, 0, cw, ch);
+  return canvas.toDataURL("image/jpeg", 0.85);
+}
+
+function vsProcessPhoto() {
+  if (!vsImgObj) {
+    vsStatus("scanStatus", "⚠️ Сначала выберите фото сверху (или введите слова вручную ниже).", "status-err");
+    return;
   }
+  var cropped = vsGetCroppedBase64();
+  var provider = document.getElementById("providerSelect").value;
+  if (provider === "ocr_free") {
+    vsRunOcr(cropped);
+  } else {
+    vsRunGitHub(cropped);
+  }
+}
 
-  function buildCardsFromPills() {
-    if (detectedWords.length === 0) return;
-    var lang2 = getLangCode2();
-    showStatus("scanStatus", "⏳ Загружаем перевод, значения и примеры для " + detectedWords.length + " слов/фраз...", "status-info");
-    var promises = detectedWords.map(function(word) {
-      return fetchWordDetails(word, lang2);
-    });
-    Promise.all(promises).then(function(newCards) {
-      for (var i = 0; i < newCards.length; i++) {
-        cards.unshift(newCards[i]);
+function vsGroupPhrases(overlayLines) {
+  var items = [];
+  if (!overlayLines || !overlayLines.length) return items;
+  var allWords = [];
+  for (var i = 0; i < overlayLines.length; i++) {
+    var lineWords = overlayLines[i].Words || [];
+    for (var j = 0; j < lineWords.length; j++) {
+      var wObj = lineWords[j];
+      var clean = (wObj.WordText || "").replace(/[^a-zA-Z'-]/g, "").toLowerCase();
+      if (clean.length >= 1) {
+        allWords.push({
+          text: clean,
+          left: wObj.Left || 0,
+          top: wObj.Top || 0,
+          width: wObj.Width || 20,
+          height: wObj.Height || 15,
+          right: (wObj.Left || 0) + (wObj.Width || 20),
+          centerX: (wObj.Left || 0) + (wObj.Width || 20) / 2
+        });
       }
-      saveCards();
-      showStatus("scanStatus", "🎉 Готово! Создано карточек: " + newCards.length, "status-ok");
-      setTimeout(function() { switchTab("cards"); }, 600);
-    }).catch(function(err) {
-      showStatus("scanStatus", "❌ Ошибка создания карточек: " + err.message, "status-err");
-    });
+    }
   }
-
-  function fetchWordDetails(word, lang2) {
-    var item = {
-      word: word,
-      phonetic: "",
-      translation: "",
-      meanings: [],
-      example: "",
-      image: "",
-      lang: lang2
-    };
-    var transUrl = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(word) + "&langpair=" + lang2 + "|ru";
-    var dictUrl = (lang2 === "en" && word.indexOf(" ") === -1) ? ("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word)) : "";
-
-    var p1 = fetch(transUrl).then(function(r) { return r.json(); }).then(function(d) {
-      if (d && d.responseData && d.responseData.translatedText) {
-        item.translation = d.responseData.translatedText.toLowerCase();
+  if (allWords.length === 0) return items;
+  var avgH = 0;
+  for (var k = 0; k < allWords.length; k++) avgH += allWords[k].height;
+  avgH = (avgH / allWords.length) || 18;
+  allWords.sort(function(a, b) {
+    if (Math.abs(a.centerX - b.centerX) > avgH * 2.2) return a.centerX - b.centerX;
+    return a.top - b.top;
+  });
+  var clusters = [];
+  for (var m = 0; m < allWords.length; m++) {
+    var cur = allWords[m];
+    var placed = false;
+    for (var c = 0; c < clusters.length; c++) {
+      var cl = clusters[c];
+      var lastW = cl[cl.length - 1];
+      var sameRow = Math.abs(cur.top - lastW.top) < avgH * 0.8 && (cur.left - lastW.right) < avgH * 1.3 && (cur.left - lastW.right) > -avgH * 0.5;
+      var nextLine = (cur.top - lastW.top) > avgH * 0.4 && (cur.top - lastW.top) < avgH * 2.2 && Math.abs(cur.centerX - lastW.centerX) < avgH * 2.4;
+      if (sameRow || nextLine) {
+        cl.push(cur);
+        placed = true;
+        break;
       }
-      if (d && d.matches && d.matches.length) {
-        for (var i = 0; i < d.matches.length; i++) {
-          var tr = (d.matches[i].translation || "").toLowerCase().trim();
-          if (tr && tr !== item.translation && item.meanings.indexOf("Перевод: " + tr) === -1 && item.meanings.length < 4) {
-            item.meanings.push("Перевод: " + tr);
-          }
+    }
+    if (!placed) clusters.push([cur]);
+  }
+  var seen = {};
+  for (var n = 0; n < clusters.length; n++) {
+    clusters[n].sort(function(a, b) {
+      if (Math.abs(a.top - b.top) > avgH * 0.6) return a.top - b.top;
+      return a.left - b.left;
+    });
+    var phrase = clusters[n].map(function(x) { return x.text; }).join(" ").trim();
+    if (phrase.length >= 2 && !seen[phrase]) {
+      seen[phrase] = true;
+      items.push(phrase);
+    }
+    if (items.length >= 25) break;
+  }
+  return items;
+}
+
+function vsRunOcr(base64Img) {
+  vsStatus("scanStatus", "🔍 Читаем английские слова и выражения (5–10 сек)...", "status-info");
+  var fd = new FormData();
+  fd.append("base64Image", base64Img);
+  fd.append("language", "eng");
+  fd.append("isOverlayRequired", "true");
+  fd.append("OCREngine", "2");
+
+  fetch("https://api.ocr.space/parse/image", {
+    method: "POST",
+    headers: { "apikey": "helloworld" },
+    body: fd
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    if (!data || !data.ParsedResults || !data.ParsedResults[0]) {
+      var errTxt = (data && data.ErrorMessage) ? String(data.ErrorMessage) : "Сервер не вернул текст";
+      throw new Error(errTxt);
+    }
+    var res0 = data.ParsedResults[0];
+    var overlayLines = (res0.TextOverlay && res0.TextOverlay.Lines) ? res0.TextOverlay.Lines : [];
+    var unique = vsGroupPhrases(overlayLines);
+    if (unique.length === 0) {
+      var raw = res0.ParsedText || "";
+      var lines = raw.split(/[
+]+/);
+      var seen = {};
+      for (var i = 0; i < lines.length; i++) {
+        var cleanLine = lines[i].replace(/[^a-zA-Z\s'-]/g, "").trim().toLowerCase();
+        if (cleanLine.length >= 2 && !seen[cleanLine]) {
+          seen[cleanLine] = true;
+          unique.push(cleanLine);
         }
       }
-    }).catch(function() {});
+    }
+    if (unique.length === 0) {
+      vsStatus("scanStatus", "⚠️ Текст в рамке не найден. Подвиньте ползунки «Верх» и «Низ».", "status-err");
+      return;
+    }
+    vsDetected = unique;
+    vsRenderPills();
+    vsStatus("scanStatus", "✅ Найдено элементов: " + unique.length + ". Нажмите «Создать карточки».", "status-ok");
+  })
+  .catch(function(err) {
+    vsStatus("scanStatus", "❌ Ошибка сканера: " + err.message + ". Используйте ручной ввод ниже.", "status-err");
+  });
+}
 
-    var p2 = dictUrl ? fetch(dictUrl).then(function(r) { return r.json(); }).then(function(arr) {
-      if (Array.isArray(arr) && arr[0]) {
-        var entry = arr[0];
-        if (entry.phonetic) item.phonetic = entry.phonetic;
-        if (entry.meanings) {
-          for (var m = 0; m < entry.meanings.length; m++) {
-            var pos = entry.meanings[m].partOfSpeech || "";
-            var defs = entry.meanings[m].definitions || [];
-            for (var k = 0; k < defs.length; k++) {
-              if (item.meanings.length < 4) {
-                item.meanings.push("(" + pos + ") " + defs[k].definition);
-              }
-              if (!item.example && defs[k].example) {
-                item.example = defs[k].example;
-              }
+function vsRenderPills() {
+  var box = document.getElementById("detectedWordsBox");
+  var list = document.getElementById("detectedPills");
+  box.classList.remove("hidden");
+  list.innerHTML = "";
+  for (var i = 0; i < vsDetected.length; i++) {
+    var span = document.createElement("span");
+    span.className = "pill";
+    span.innerHTML = vsDetected[i] + ' <button type="button" onclick="vsDelPill(' + i + ')">✕</button>';
+    list.appendChild(span);
+  }
+}
+
+function vsDelPill(idx) {
+  vsDetected.splice(idx, 1);
+  vsRenderPills();
+}
+
+function vsAddPill() {
+  var inp = document.getElementById("addCustomPillInput");
+  var val = inp.value.trim();
+  if (!val) return;
+  vsDetected.push(val);
+  inp.value = "";
+  vsRenderPills();
+}
+
+function vsManualCreate() {
+  var txt = document.getElementById("manualWordsInput").value.trim();
+  if (!txt) {
+    vsStatus("scanStatus", "⚠️ Введите хотя бы одно слово или выражение в текстовое поле.", "status-err");
+    return;
+  }
+  var parts = txt.split(/[
+,;]+/);
+  vsDetected = [];
+  for (var i = 0; i < parts.length; i++) {
+    var w = parts[i].trim();
+    if (w) vsDetected.push(w);
+  }
+  if (vsDetected.length === 0) {
+    vsStatus("scanStatus", "⚠️ Не найдено слов для добавления.", "status-err");
+    return;
+  }
+  vsBuildCards();
+}
+
+function vsBuildCards() {
+  if (vsDetected.length === 0) return;
+  vsStatus("scanStatus", "⏳ Загружаем перевод, значения и примеры для " + vsDetected.length + " слов/фраз...", "status-info");
+  var promises = vsDetected.map(function(word) {
+    return vsFetchWord(word);
+  });
+  Promise.all(promises).then(function(newCards) {
+    for (var i = 0; i < newCards.length; i++) {
+      vsCards.unshift(newCards[i]);
+    }
+    vsSaveCards();
+    vsStatus("scanStatus", "🎉 Готово! Создано карточек: " + newCards.length, "status-ok");
+    setTimeout(function() { vsTab("cards"); }, 600);
+  }).catch(function(err) {
+    vsStatus("scanStatus", "❌ Ошибка: " + err.message, "status-err");
+  });
+}
+
+function vsFetchWord(word) {
+  var item = {
+    word: word,
+    phonetic: "",
+    translation: "",
+    meanings: [],
+    example: "",
+    image: ""
+  };
+  var transUrl = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(word) + "&langpair=en|ru";
+  var dictUrl = (word.indexOf(" ") === -1) ? ("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word)) : "";
+
+  var p1 = fetch(transUrl).then(function(r) { return r.json(); }).then(function(d) {
+    if (d && d.responseData && d.responseData.translatedText) {
+      item.translation = d.responseData.translatedText.toLowerCase();
+    }
+    if (d && d.matches && d.matches.length) {
+      for (var i = 0; i < d.matches.length; i++) {
+        var tr = (d.matches[i].translation || "").toLowerCase().trim();
+        if (tr && tr !== item.translation && item.meanings.indexOf("Перевод: " + tr) === -1 && item.meanings.length < 4) {
+          item.meanings.push("Перевод: " + tr);
+        }
+      }
+    }
+  }).catch(function() {});
+
+  var p2 = dictUrl ? fetch(dictUrl).then(function(r) { return r.json(); }).then(function(arr) {
+    if (Array.isArray(arr) && arr[0]) {
+      var entry = arr[0];
+      if (entry.phonetic) item.phonetic = entry.phonetic;
+      if (entry.meanings) {
+        for (var m = 0; m < entry.meanings.length; m++) {
+          var pos = entry.meanings[m].partOfSpeech || "";
+          var defs = entry.meanings[m].definitions || [];
+          for (var k = 0; k < defs.length; k++) {
+            if (item.meanings.length < 4) {
+              item.meanings.push("(" + pos + ") " + defs[k].definition);
+            }
+            if (!item.example && defs[k].example) {
+              item.example = defs[k].example;
             }
           }
         }
       }
-    }).catch(function() {}) : Promise.resolve();
-
-    return Promise.all([p1, p2]).then(function() {
-      if (!item.translation) item.translation = "(нажмите ✏️ чтобы вписать перевод)";
-      return item;
-    });
-  }
-
-  function processWithGitHubAI(base64Img) {
-    var key = byId("apiKeyInput").value.trim();
-    if (!key) {
-      showStatus("scanStatus", "⚠️ Введите токен GitHub или выберите режим «Без ключа».", "status-err");
-      return;
     }
-    showStatus("scanStatus", "🤖 ИИ читает слова и целые выражения...", "status-info");
-    var promptText = "Extract all vocabulary words and multi-word expressions/phrases (for example 'do a handstand', 'play the guitar', 'wake up') as complete units from this cropped textbook image. Do NOT split phrases into separate words. Return ONLY valid JSON array of objects with keys: word, phonetic, translation (in Russian), meanings (array of 2-3 Russian meanings/usages), example (sentence in original language). No markdown.";
+  }).catch(function() {}) : Promise.resolve();
 
-    fetch("https://models.inference.ai.azure.com/chat/completions", {
-      method: "POST",
-      headers: {
-        "Authorization": "Bearer " + key,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model: "gpt-4o-mini",
-        messages: [{
-          role: "user",
-          content: [
-            { type: "text", text: promptText },
-            { type: "image_url", image_url: { url: base64Img } }
-          ]
-        }]
-      })
-    })
-    .then(function(r) { return r.json(); })
-    .then(function(data) {
-      if (data.error) throw new Error(data.error.message || "Ошибка API");
-      var txt = data.choices[0].message.content.replace(/```json/g, "").replace(/```/g, "").trim();
-      var arr = JSON.parse(txt);
-      var lang2 = getLangCode2();
-      for (var i = 0; i < arr.length; i++) {
-        cards.unshift({
-          word: arr[i].word || "",
-          phonetic: arr[i].phonetic || "",
-          translation: arr[i].translation || "",
-          meanings: arr[i].meanings || [],
-          example: arr[i].example || "",
-          image: "",
-          lang: lang2
-        });
-      }
-      saveCards();
-      showStatus("scanStatus", "🎉 Создано карточек: " + arr.length, "status-ok");
-      setTimeout(function() { switchTab("cards"); }, 600);
-    })
-    .catch(function(err) {
-      showStatus("scanStatus", "❌ Ошибка GitHub ИИ: " + err.message + ". Переключитесь сверху на режим «Без ключа».", "status-err");
-    });
+  return Promise.all([p1, p2]).then(function() {
+    if (!item.translation) item.translation = "(нажмите ✏️ чтобы вписать перевод)";
+    return item;
+  });
+}
+
+function vsRunGitHub(base64Img) {
+  var key = document.getElementById("apiKeyInput").value.trim();
+  if (!key) {
+    vsStatus("scanStatus", "⚠️ Введите токен GitHub или выберите режим «Без ключа».", "status-err");
+    return;
   }
+  vsStatus("scanStatus", "🤖 ИИ читает английские слова и целые выражения...", "status-info");
+  var promptText = "Extract all English vocabulary words and multi-word expressions/phrases as complete units from this cropped textbook image. Return ONLY valid JSON array of objects with keys: word, phonetic, translation (in Russian), meanings (array of 2-3 Russian meanings), example (sentence in English). No markdown.";
 
-  function speakWord(text, lang) {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(text);
-    var map = { "en": "en-US", "de": "de-DE", "fr": "fr-FR", "es": "es-ES" };
-    u.lang = map[lang] || "en-US";
-    u.rate = 0.92;
-    window.speechSynthesis.speak(u);
-  }
+  fetch("https://models.inference.ai.azure.com/chat/completions", {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + key,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      model: "gpt-4o-mini",
+      messages: [{
+        role: "user",
+        content: [
+          { type: "text", text: promptText },
+          { type: "image_url", image_url: { url: base64Img } }
+        ]
+      }]
+    })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    if (data.error) throw new Error(data.error.message || "Ошибка API");
+    var txt = data.choices[0].message.content.replace(/```json/g, "").replace(/```/g, "").trim();
+    var arr = JSON.parse(txt);
+    for (var i = 0; i < arr.length; i++) {
+      vsCards.unshift({
+        word: arr[i].word || "",
+        phonetic: arr[i].phonetic || "",
+        translation: arr[i].translation || "",
+        meanings: arr[i].meanings || [],
+        example: arr[i].example || "",
+        image: ""
+      });
+    }
+    vsSaveCards();
+    vsStatus("scanStatus", "🎉 Создано карточек: " + arr.length, "status-ok");
+    setTimeout(function() { vsTab("cards"); }, 600);
+  })
+  .catch(function(err) {
+    vsStatus("scanStatus", "❌ Ошибка GitHub ИИ: " + err.message + ". Переключитесь на «Без ключа».", "status-err");
+  });
+}
 
-  function findAutoImage(idx) {
-    var w = cards[idx].word;
-    var url = "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=" + encodeURIComponent(w) + "&gsrnamespace=6&gsrlimit=3&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json&origin=*";
-    fetch(url).then(function(r) { return r.json(); }).then(function(d) {
-      if (d && d.query && d.query.pages) {
-        var pages = Object.values(d.query.pages);
-        for (var i = 0; i < pages.length; i++) {
-          if (pages[i].imageinfo && pages[i].imageinfo[0]) {
-            cards[idx].image = pages[i].imageinfo[0].thumburl || pages[i].imageinfo[0].url;
-            saveCards();
-            renderCards();
-            return;
-          }
+function vsSpeak(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  u.rate = 0.92;
+  window.speechSynthesis.speak(u);
+}
+
+function vsAutoImg(idx) {
+  var w = vsCards[idx].word;
+  var url = "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=" + encodeURIComponent(w) + "&gsrnamespace=6&gsrlimit=3&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json&origin=*";
+  fetch(url).then(function(r) { return r.json(); }).then(function(d) {
+    if (d && d.query && d.query.pages) {
+      var pages = Object.values(d.query.pages);
+      for (var i = 0; i < pages.length; i++) {
+        if (pages[i].imageinfo && pages[i].imageinfo[0]) {
+          vsCards[idx].image = pages[i].imageinfo[0].thumburl || pages[i].imageinfo[0].url;
+          vsSaveCards();
+          vsRenderCards();
+          return;
         }
       }
-      alert("Картинка не найдена автоматически — загрузите свою через кнопку 🖼 Своё фото.");
-    }).catch(function() {
-      alert("Не удалось загрузить картинку.");
-    });
-  }
+    }
+    alert("Картинка не найдена автоматически — загрузите свою через кнопку 🖼 Своё фото.");
+  }).catch(function() {
+    alert("Не удалось загрузить картинку.");
+  });
+}
 
-  function onCardImgPicked(inputEl) {
-    var files = inputEl.files;
-    if (!files || !files[0] || editingCardIndex < 0) return;
-    var reader = new FileReader();
-    reader.onload = function(ev) {
-      var img = new Image();
-      img.onload = function() {
-        var canvas = document.createElement("canvas");
-        var scale = img.width > 500 ? (500 / img.width) : 1;
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        cards[editingCardIndex].image = canvas.toDataURL("image/jpeg", 0.75);
-        saveCards();
-        renderCards();
-      };
-      img.src = ev.target.result;
+function vsPickCardImg(idx) {
+  vsEditIdx = idx;
+  var up = document.getElementById("cardImgUpload");
+  up.value = "";
+  up.click();
+}
+
+function vsOnCardImg(inp) {
+  if (!inp || !inp.files || !inp.files[0] || vsEditIdx < 0) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    var img = new Image();
+    img.onload = function() {
+      var canvas = document.createElement("canvas");
+      var scale = img.width > 500 ? (500 / img.width) : 1;
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      vsCards[vsEditIdx].image = canvas.toDataURL("image/jpeg", 0.75);
+      vsSaveCards();
+      vsRenderCards();
     };
-    reader.readAsDataURL(files[0]);
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(inp.files[0]);
+}
+
+function vsEditTrans(idx) {
+  var nt = prompt("Введите перевод для «" + vsCards[idx].word + "»:", vsCards[idx].translation);
+  if (nt !== null) {
+    vsCards[idx].translation = nt.trim();
+    vsSaveCards();
+    vsRenderCards();
   }
+}
 
-  function renderCards() {
-    byId("cardsCount").textContent = cards.length;
-    var list = byId("cardsList");
-    if (cards.length === 0) {
-      list.innerHTML = '<div class="card" style="text-align:center; color:#64748b;">Пока нет карточек. Сфотографируйте страницу во вкладке «Сканер».</div>';
-      return;
-    }
-    list.innerHTML = "";
-    for (var i = 0; i < cards.length; i++) {
-      (function(idx) {
-        var c = cards[idx];
-        var div = document.createElement("div");
-        div.className = "word-item";
+function vsDelCard(idx) {
+  vsCards.splice(idx, 1);
+  vsSaveCards();
+  vsRenderCards();
+}
 
-        var top = document.createElement("div");
-        top.className = "word-top";
-        var infoDiv = document.createElement("div");
-        infoDiv.innerHTML = '<span class="word-main">' + c.word + '</span><span class="word-phonetic">' + (c.phonetic || "") + '</span><div class="word-trans">' + c.translation + '</div>';
-        var speakBtn = document.createElement("button");
-        speakBtn.type = "button";
-        speakBtn.className = "btn btn-primary btn-sm";
-        speakBtn.textContent = "🔊";
-        speakBtn.onclick = function() { speakWord(c.word, c.lang); };
-        top.appendChild(infoDiv);
-        top.appendChild(speakBtn);
-        div.appendChild(top);
-
-        if (c.image) {
-          var imgEl = document.createElement("img");
-          imgEl.className = "word-img";
-          imgEl.src = c.image;
-          div.appendChild(imgEl);
-        }
-
-        if (c.meanings && c.meanings.length) {
-          var ul = document.createElement("ul");
-          ul.className = "word-meanings";
-          for (var m = 0; m < c.meanings.length; m++) {
-            var li = document.createElement("li");
-            li.textContent = c.meanings[m];
-            ul.appendChild(li);
-          }
-          div.appendChild(ul);
-        }
-
-        if (c.example) {
-          var ex = document.createElement("div");
-          ex.className = "word-example";
-          ex.textContent = "💬 " + c.example;
-          div.appendChild(ex);
-        }
-
-        var actions = document.createElement("div");
-        actions.className = "word-actions";
-
-        var bAuto = document.createElement("button");
-        bAuto.type = "button";
-        bAuto.className = "btn btn-secondary btn-sm";
-        bAuto.textContent = "🔍 Авто-картинка";
-        bAuto.onclick = function() { findAutoImage(idx); };
-
-        var bPhoto = document.createElement("button");
-        bPhoto.type = "button";
-        bPhoto.className = "btn btn-secondary btn-sm";
-        bPhoto.textContent = "🖼 Своё фото";
-        bPhoto.onclick = function() {
-          editingCardIndex = idx;
-          var up = byId("cardImgUpload");
-          up.value = "";
-          up.click();
-        };
-
-        var bEdit = document.createElement("button");
-        bEdit.type = "button";
-        bEdit.className = "btn btn-secondary btn-sm";
-        bEdit.textContent = "✏️ Перевод";
-        bEdit.onclick = function() {
-          var nt = prompt("Введите перевод для «" + c.word + "»:", c.translation);
-          if (nt !== null) {
-            cards[idx].translation = nt.trim();
-            saveCards();
-            renderCards();
-          }
-        };
-
-        var bDel = document.createElement("button");
-        bDel.type = "button";
-        bDel.className = "btn btn-danger btn-sm";
-        bDel.textContent = "🗑";
-        bDel.onclick = function() {
-          cards.splice(idx, 1);
-          saveCards();
-          renderCards();
-        };
-
-        actions.appendChild(bAuto);
-        actions.appendChild(bPhoto);
-        actions.appendChild(bEdit);
-        actions.appendChild(bDel);
-        div.appendChild(actions);
-        list.appendChild(div);
-      })(i);
-    }
+function vsClearCards() {
+  if (confirm("Удалить все карточки?")) {
+    vsCards = [];
+    vsSaveCards();
+    vsRenderCards();
   }
+}
 
-  function renderStudy() {
-    var box = byId("studyContainer");
-    box.innerHTML = "";
-    if (cards.length === 0) {
-      box.innerHTML = '<div class="card" style="text-align:center; color:#64748b;">Добавьте карточки во вкладке «Сканер», чтобы начать обучение.</div>';
-      return;
-    }
-    if (studyIndex >= cards.length) studyIndex = 0;
-    var c = cards[studyIndex];
-
-    var cardDiv = document.createElement("div");
-    cardDiv.className = "card";
-
-    var counter = document.createElement("div");
-    counter.style.cssText = "text-align:center; font-size:13px; color:#64748b; margin-bottom:10px;";
-    counter.textContent = "Карточка " + (studyIndex + 1) + " из " + cards.length;
-    cardDiv.appendChild(counter);
-
-    var fc = document.createElement("div");
-    fc.className = "flashcard";
-    if (!studyFlipped) {
-      fc.innerHTML = '<div style="font-size:28px; font-weight:800;">' + c.word + '</div><div style="color:#64748b; margin-top:6px;">' + (c.phonetic || "Нажмите на карточку, чтобы увидеть перевод") + '</div>';
-    } else {
-      fc.innerHTML = '<div style="font-size:24px; font-weight:700; color:#2563eb;">' + c.translation + '</div>' +
-        (c.image ? '<img src="' + c.image + '" style="max-height:140px; border-radius:8px; margin-top:10px;">' : '') +
-        (c.example ? '<div style="font-size:14px; color:#475569; margin-top:10px;">' + c.example + '</div>' : '');
-    }
-    fc.onclick = function() { studyFlipped = !studyFlipped; renderStudy(); };
-    cardDiv.appendChild(fc);
-
-    var row = document.createElement("div");
-    row.style.cssText = "display:flex; gap:8px; margin-top:12px;";
-    var bSpk = document.createElement("button");
-    bSpk.type = "button";
-    bSpk.className = "btn btn-secondary";
-    bSpk.textContent = "🔊 Озвучить";
-    bSpk.onclick = function() { speakWord(c.word, c.lang); };
-
-    var bNext = document.createElement("button");
-    bNext.type = "button";
-    bNext.className = "btn btn-primary";
-    bNext.textContent = "Дальше ➡";
-    bNext.onclick = function() { studyIndex = (studyIndex + 1) % cards.length; studyFlipped = false; renderStudy(); };
-
-    row.appendChild(bSpk);
-    row.appendChild(bNext);
-    cardDiv.appendChild(row);
-    box.appendChild(cardDiv);
+function vsRenderCards() {
+  document.getElementById("cardsCount").textContent = vsCards.length;
+  var list = document.getElementById("cardsList");
+  if (vsCards.length === 0) {
+    list.innerHTML = '<div class="card" style="text-align:center; color:#64748b;">Пока нет карточек. Добавьте слова во вкладке «Сканер».</div>';
+    return;
   }
-
-  function startQuiz() {
-    var box = byId("quizContainer");
-    box.innerHTML = "";
-    if (cards.length < 2) {
-      box.innerHTML = '<div class="card" style="text-align:center; color:#64748b;">Для заданий нужно минимум 2 карточки.</div>';
-      return;
+  list.innerHTML = "";
+  for (var i = 0; i < vsCards.length; i++) {
+    var c = vsCards[i];
+    var div = document.createElement("div");
+    div.className = "word-item";
+    var mHtml = "";
+    if (c.meanings && c.meanings.length) {
+      mHtml = '<ul class="word-meanings">';
+      for (var m = 0; m < c.meanings.length; m++) {
+        mHtml += "<li>" + c.meanings[m] + "</li>";
+      }
+      mHtml += "</ul>";
     }
-    var type = byId("quizType").value;
-    var idx = Math.floor(Math.random() * cards.length);
-    currentQuizCard = cards[idx];
+    var imgHtml = c.image ? ('<img class="word-img" src="' + c.image + '">') : "";
+    var exHtml = c.example ? ('<div class="word-example">💬 ' + c.example + '</div>') : "";
+    var safeW = JSON.stringify(c.word).replace(/"/g, "&quot;");
+    div.innerHTML =
+      '<div class="word-top">' +
+        '<div><span class="word-main">' + c.word + '</span><span class="word-phonetic">' + (c.phonetic || "") + '</span>' +
+        '<div class="word-trans">' + c.translation + '</div></div>' +
+        '<button type="button" class="btn btn-primary btn-sm" onclick="vsSpeak(' + safeW + ')">🔊</button>' +
+      '</div>' +
+      imgHtml + mHtml + exHtml +
+      '<div class="word-actions">' +
+        '<button type="button" class="btn btn-secondary btn-sm" onclick="vsAutoImg(' + i + ')">🔍 Авто-картинка</button>' +
+        '<button type="button" class="btn btn-secondary btn-sm" onclick="vsPickCardImg(' + i + ')">🖼 Своё фото</button>' +
+        '<button type="button" class="btn btn-secondary btn-sm" onclick="vsEditTrans(' + i + ')">✏️ Перевод</button>' +
+        '<button type="button" class="btn btn-danger btn-sm" onclick="vsDelCard(' + i + ')">🗑</button>' +
+      '</div>';
+    list.appendChild(div);
+  }
+}
 
-    var cardDiv = document.createElement("div");
-    cardDiv.className = "card";
+function vsRenderStudy() {
+  var box = document.getElementById("studyContainer");
+  if (vsCards.length === 0) {
+    box.innerHTML = '<div class="card" style="text-align:center; color:#64748b;">Добавьте карточки во вкладке «Сканер», чтобы начать обучение.</div>';
+    return;
+  }
+  if (vsStudyIdx >= vsCards.length) vsStudyIdx = 0;
+  var c = vsCards[vsStudyIdx];
+  var safeW = JSON.stringify(c.word).replace(/"/g, "&quot;");
+  var front = '<div style="font-size:28px; font-weight:800;">' + c.word + '</div><div style="color:#64748b; margin-top:6px;">' + (c.phonetic || "Нажмите на карточку, чтобы увидеть перевод") + '</div>';
+  var back = '<div style="font-size:24px; font-weight:700; color:#2563eb;">' + c.translation + '</div>' +
+    (c.image ? '<img src="' + c.image + '" style="max-height:140px; border-radius:8px; margin-top:10px;">' : '') +
+    (c.example ? '<div style="font-size:14px; color:#475569; margin-top:10px;">' + c.example + '</div>' : '');
+  box.innerHTML =
+    '<div class="card">' +
+      '<div style="text-align:center; font-size:13px; color:#64748b; margin-bottom:10px;">Карточка ' + (vsStudyIdx + 1) + ' из ' + vsCards.length + '</div>' +
+      '<div class="flashcard" onclick="vsFlipped=!vsFlipped; vsRenderStudy();">' + (vsFlipped ? back : front) + '</div>' +
+      '<div style="display:flex; gap:8px; margin-top:12px;">' +
+        '<button type="button" class="btn btn-secondary" onclick="vsSpeak(' + safeW + ')">🔊 Озвучить</button>' +
+        '<button type="button" class="btn btn-primary" onclick="vsStudyIdx=(vsStudyIdx+1)%vsCards.length; vsFlipped=false; vsRenderStudy();">Дальше ➡</button>' +
+      '</div>' +
+    '</div>';
+}
 
-    if (type === "spell") {
-      cardDiv.innerHTML =
-        '<div style="font-size:14px; color:#64748b;">Напишите иностранное слово или фразу по переводу:</div>' +
-        '<div style="font-size:22px; font-weight:700; margin:10px 0; color:#2563eb;">' + currentQuizCard.translation + '</div>' +
+function vsStartQuiz() {
+  var box = document.getElementById("quizContainer");
+  if (vsCards.length < 2) {
+    box.innerHTML = '<div class="card" style="text-align:center; color:#64748b;">Для заданий нужно минимум 2 карточки.</div>';
+    return;
+  }
+  var type = document.getElementById("quizType").value;
+  var idx = Math.floor(Math.random() * vsCards.length);
+  vsQuizCard = vsCards[idx];
+  var safeW = JSON.stringify(vsQuizCard.word).replace(/"/g, "&quot;");
+
+  if (type === "spell") {
+    box.innerHTML =
+      '<div class="card">' +
+        '<div style="font-size:14px; color:#64748b;">Напишите английское слово или фразу по переводу:</div>' +
+        '<div style="font-size:22px; font-weight:700; margin:10px 0; color:#2563eb;">' + vsQuizCard.translation + '</div>' +
         '<input type="text" id="spellAns" placeholder="Введите ответ...">' +
-        '<div id="quizFeedback" class="status-msg"></div>';
-      var bChk = document.createElement("button");
-      bChk.type = "button";
-      bChk.className = "btn btn-primary";
-      bChk.textContent = "Проверить";
-      bChk.onclick = function() {
-        var val = byId("spellAns").value.trim().toLowerCase();
-        if (val === currentQuizCard.word.toLowerCase()) {
-          showStatus("quizFeedback", "✅ Верно! " + currentQuizCard.word, "status-ok");
-          speakWord(currentQuizCard.word, currentQuizCard.lang);
-        } else {
-          showStatus("quizFeedback", "❌ Неверно. Правильно: " + currentQuizCard.word, "status-err");
-        }
-      };
-      var bNxt = document.createElement("button");
-      bNxt.type = "button";
-      bNxt.className = "btn btn-secondary";
-      bNxt.textContent = "Следующее задание ➡";
-      bNxt.onclick = startQuiz;
-      cardDiv.appendChild(bChk);
-      cardDiv.appendChild(bNxt);
-      box.appendChild(cardDiv);
-      return;
-    }
-
-    var opts = [currentQuizCard.translation];
-    while (opts.length < Math.min(4, cards.length)) {
-      var r = cards[Math.floor(Math.random() * cards.length)].translation;
-      if (opts.indexOf(r) === -1) opts.push(r);
-    }
-    opts.sort(function() { return Math.random() - 0.5; });
-
-    var sub = document.createElement("div");
-    sub.style.cssText = "font-size:14px; color:#64748b;";
-    sub.textContent = "Выберите правильный перевод:";
-    cardDiv.appendChild(sub);
-
-    if (type === "listen") {
-      var bListen = document.createElement("button");
-      bListen.type = "button";
-      bListen.className = "btn btn-primary";
-      bListen.textContent = "🔊 Прослушать";
-      bListen.onclick = function() { speakWord(currentQuizCard.word, currentQuizCard.lang); };
-      cardDiv.appendChild(bListen);
-    } else {
-      var wTitle = document.createElement("div");
-      wTitle.style.cssText = "font-size:24px; font-weight:800; margin:10px 0;";
-      wTitle.textContent = currentQuizCard.word;
-      cardDiv.appendChild(wTitle);
-    }
-
-    for (var i = 0; i < opts.length; i++) {
-      (function(optText) {
-        var bOpt = document.createElement("button");
-        bOpt.type = "button";
-        bOpt.className = "quiz-opt";
-        bOpt.textContent = optText;
-        bOpt.onclick = function() {
-          if (optText === currentQuizCard.translation) {
-            bOpt.classList.add("correct");
-            speakWord(currentQuizCard.word, currentQuizCard.lang);
-          } else {
-            bOpt.classList.add("wrong");
-          }
-        };
-        cardDiv.appendChild(bOpt);
-      })(opts[i]);
-    }
-
-    var bNextQ = document.createElement("button");
-    bNextQ.type = "button";
-    bNextQ.className = "btn btn-primary";
-    bNextQ.textContent = "Следующее задание ➡";
-    bNextQ.onclick = startQuiz;
-    cardDiv.appendChild(bNextQ);
-    box.appendChild(cardDiv);
-
-    if (type === "listen") speakWord(currentQuizCard.word, currentQuizCard.lang);
+        '<div id="quizFeedback" class="status-msg"></div>' +
+        '<button type="button" class="btn btn-primary" onclick="vsCheckSpell()">Проверить</button>' +
+        '<button type="button" class="btn btn-secondary" onclick="vsStartQuiz()">Следующее задание ➡</button>' +
+      '</div>';
+    return;
   }
 
-  // Привязка всех событий после загрузки
-  try {
-    var saved = localStorage.getItem("vocabsnap_cards_v17");
-    if (saved) cards = JSON.parse(saved);
-    var savedProv = localStorage.getItem("vocabsnap_prov_v17");
-    if (savedProv) byId("providerSelect").value = savedProv;
-    var savedKey = localStorage.getItem("vocabsnap_key_v17");
-    if (savedKey) byId("apiKeyInput").value = savedKey;
-  } catch (e) {}
-  toggleKeyBlock();
+  var opts = [vsQuizCard.translation];
+  while (opts.length < Math.min(4, vsCards.length)) {
+    var r = vsCards[Math.floor(Math.random() * vsCards.length)].translation;
+    if (opts.indexOf(r) === -1) opts.push(r);
+  }
+  opts.sort(function() { return Math.random() - 0.5; });
 
-  byId("providerSelect").addEventListener("change", toggleKeyBlock);
-  byId("saveKeyBtn").addEventListener("click", saveKey);
+  var promptHtml = (type === "listen")
+    ? '<button type="button" class="btn btn-primary" onclick="vsSpeak(' + safeW + ')">🔊 Прослушать</button>'
+    : '<div style="font-size:24px; font-weight:800; margin:10px 0;">' + vsQuizCard.word + '</div>';
 
-  byId("btnOpenCamera").addEventListener("click", function() {
-    var inp = byId("cameraInput");
-    inp.value = "";
-    inp.click();
-  });
-  byId("btnOpenGallery").addEventListener("click", function() {
-    var inp = byId("galleryInput");
-    inp.value = "";
-    inp.click();
-  });
-  byId("cameraInput").addEventListener("change", function() { handleImageSelect(this); });
-  byId("galleryInput").addEventListener("change", function() { handleImageSelect(this); });
-  byId("cardImgUpload").addEventListener("change", function() { onCardImgPicked(this); });
+  var btns = "";
+  for (var i = 0; i < opts.length; i++) {
+    var safeOpt = JSON.stringify(opts[i]).replace(/"/g, "&quot;");
+    btns += '<button type="button" class="quiz-opt" onclick="vsCheckChoice(this,' + safeOpt + ')">' + opts[i] + '</button>';
+  }
+  box.innerHTML =
+    '<div class="card">' +
+      '<div style="font-size:14px; color:#64748b;">Выберите правильный перевод:</div>' +
+      promptHtml + btns +
+      '<button type="button" class="btn btn-primary" onclick="vsStartQuiz()">Следующее задание ➡</button>' +
+    '</div>';
+  if (type === "listen") vsSpeak(vsQuizCard.word);
+}
 
-  byId("presetAuto").addEventListener("click", function() { setCropPreset("auto"); });
-  byId("presetBottom").addEventListener("click", function() { setCropPreset("bottom"); });
-  byId("presetCenter").addEventListener("click", function() { setCropPreset("center"); });
-  byId("presetFull").addEventListener("click", function() { setCropPreset("full"); });
-  byId("topSlider").addEventListener("input", updateCropUI);
-  byId("botSlider").addEventListener("input", updateCropUI);
+function vsCheckChoice(btn, chosen) {
+  if (chosen === vsQuizCard.translation) {
+    btn.classList.add("correct");
+    vsSpeak(vsQuizCard.word);
+  } else {
+    btn.classList.add("wrong");
+  }
+}
 
-  byId("btnProcessPhoto").addEventListener("click", processPhoto);
-  byId("btnAddPill").addEventListener("click", addCustomPill);
-  byId("btnBuildCards").addEventListener("click", buildCardsFromPills);
-  byId("btnManualCreate").addEventListener("click", processManualWords);
-  byId("btnClearCards").addEventListener("click", function() {
-    if (confirm("Удалить все карточки?")) {
-      cards = [];
-      saveCards();
-      renderCards();
-    }
-  });
-  byId("quizType").addEventListener("change", startQuiz);
+function vsCheckSpell() {
+  var val = document.getElementById("spellAns").value.trim().toLowerCase();
+  if (val === vsQuizCard.word.toLowerCase()) {
+    vsStatus("quizFeedback", "✅ Верно! " + vsQuizCard.word, "status-ok");
+    vsSpeak(vsQuizCard.word);
+  } else {
+    vsStatus("quizFeedback", "❌ Неверно. Правильно: " + vsQuizCard.word, "status-err");
+  }
+}
 
-  byId("tab-scan").addEventListener("click", function() { switchTab("scan"); });
-  byId("tab-cards").addEventListener("click", function() { switchTab("cards"); });
-  byId("tab-study").addEventListener("click", function() { switchTab("study"); });
-  byId("tab-quiz").addEventListener("click", function() { switchTab("quiz"); });
-})();
+try {
+  var sCards = localStorage.getItem("vocabsnap_cards_v19");
+  if (sCards) vsCards = JSON.parse(sCards);
+  var sProv = localStorage.getItem("vocabsnap_prov_v19");
+  if (sProv && (sProv === "ocr_free" || sProv === "github")) {
+    document.getElementById("providerSelect").value = sProv;
+  }
+  var sKey = localStorage.getItem("vocabsnap_key_v19");
+  if (sKey) document.getElementById("apiKeyInput").value = sKey;
+  vsToggleKey();
+} catch (e) {}
+
+var badge = document.getElementById("statusBadge");
+if (badge) {
+  badge.textContent = "Активно ✅";
+  badge.className = "badge ok";
+}
 </script>
 </body>
 </html>
