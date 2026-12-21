@@ -4,28 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>VocabSnap — Карточки по фото</title>
-<script src="https://jsdelivr.net"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: #f3f5f9; color: #1e293b; padding-bottom: 85px; }
-  .header { background: #2563eb; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+  body { background: #f1f5f9; color: #0f172a; padding-bottom: 85px; }
+  .header { background: #2563eb; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
   .header h1 { font-size: 19px; font-weight: 700; }
   .badge { font-size: 12px; background: #16a34a; color: #fff; padding: 4px 10px; border-radius: 12px; font-weight: 600; }
   .container { max-width: 680px; margin: 0 auto; padding: 14px; }
   .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-  .card-title { font-size: 16px; font-weight: 700; margin-bottom: 10px; color: #0f172a; }
+  .card-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: #0f172a; }
   label { display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 5px; margin-top: 10px; }
   select, input[type="text"], input[type="password"], textarea { width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 15px; background: #fff; }
-  select:focus, input:focus, textarea:focus { outline: none; border-color: #2563eb; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 13px 16px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 12px; transition: opacity 0.15s; }
-  .btn:active { opacity: 0.8; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 13px 16px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 12px; }
+  .btn:active { opacity: 0.85; }
   .btn-primary { background: #2563eb; color: #fff; }
   .btn-success { background: #16a34a; color: #fff; }
   .btn-secondary { background: #e2e8f0; color: #1e293b; }
   .btn-danger { background: #fee2e2; color: #b91c1c; }
   .btn-sm { padding: 8px 12px; font-size: 13px; width: auto; margin-top: 0; }
-  .upload-box { border: 2px dashed #93c5fd; background: #eff6ff; border-radius: 12px; padding: 24px 16px; text-align: center; cursor: pointer; margin-top: 8px; }
-  .upload-box p { font-size: 15px; font-weight: 600; color: #1d4ed8; }
+  .upload-box { border: 2px dashed #60a5fa; background: #eff6ff; border-radius: 12px; padding: 24px 16px; text-align: center; cursor: pointer; margin-top: 8px; display: block; }
+  .upload-box p { font-size: 15px; font-weight: 700; color: #1d4ed8; }
   .upload-box span { font-size: 12px; color: #64748b; display: block; margin-top: 4px; }
   #previewImg { max-width: 100%; max-height: 240px; border-radius: 10px; margin-top: 10px; display: none; object-fit: contain; }
   .status-msg { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14px; display: none; line-height: 1.4; }
@@ -37,7 +35,7 @@
   .word-main { font-size: 19px; font-weight: 700; color: #0f172a; }
   .word-phonetic { font-size: 13px; color: #64748b; margin-left: 6px; font-weight: 400; }
   .word-trans { font-size: 16px; font-weight: 600; color: #2563eb; margin-top: 4px; }
-  .word-meanings { font-size: 13px; color: #334155; margin-top: 6px; padding-left: 16px; }
+  .word-meanings { font-size: 13px; color: #334155; margin-top: 6px; padding-left: 18px; }
   .word-meanings li { margin-bottom: 3px; }
   .word-example { font-size: 13px; color: #475569; background: #f8fafc; padding: 8px 10px; border-radius: 8px; margin-top: 8px; border-left: 3px solid #93c5fd; }
   .word-img { width: 100%; max-height: 180px; object-fit: cover; border-radius: 8px; margin-top: 8px; }
@@ -71,17 +69,18 @@
   <div id="sec-scan" class="section active">
     <div class="card">
       <div class="card-title">1. Режим распознавания</div>
-      <label>Откуда брать перевод и значения слов:</label>
+      <label>Способ обработки фото:</label>
       <select id="providerSelect" onchange="toggleKeyBlock()">
-        <option value="free_builtin">Без ключа (Встроенный сканер + Словарь, 100% работает)</option>
-        <option value="openrouter">OpenRouter API (нужен ключ sk-or-...)</option>
+        <option value="ocr_free">Без ключа (Быстрый OCR-сканер + Словарь, без VPN)</option>
+        <option value="github">GitHub Models ИИ (ваш токен github_pat_...)</option>
+        <option value="openrouter">OpenRouter ИИ (ключ sk-or-...)</option>
       </select>
 
       <div id="keyBlock" class="hidden">
-        <label>API-ключ OpenRouter:</label>
+        <label id="keyLabel">API-ключ / Токен:</label>
         <div style="display:flex; gap:8px;">
-          <input type="password" id="apiKeyInput" placeholder="sk-or-v1-...">
-          <button class="btn btn-success btn-sm" onclick="saveKey()">💾 Сохранить</button>
+          <input type="password" id="apiKeyInput" placeholder="Вставьте ключ...">
+          <button type="button" class="btn btn-success btn-sm" onclick="saveKey()">💾 Сохранить</button>
         </div>
         <div id="keySavedMsg" class="status-msg"></div>
       </div>
@@ -89,35 +88,35 @@
       <label>Язык книги:</label>
       <select id="langSelect">
         <option value="eng">Английский (English)</option>
-        <option value="deu">Немецкий (Deutsch)</option>
-        <option value="fra">Французский (Français)</option>
+        <option value="ger">Немецкий (Deutsch)</option>
+        <option value="fre">Французский (Français)</option>
         <option value="spa">Испанский (Español)</option>
       </select>
     </div>
 
     <div class="card">
       <div class="card-title">2. Фото страницы или список слов</div>
+      <label for="photoInput" class="upload-box">
+        <p>📷 Нажмите сюда: сделать фото или выбрать</p>
+        <span>Работает камера телефона и галерея</span>
+      </label>
       <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handleImageSelect(event)">
-      <div class="upload-box" onclick="document.getElementById('photoInput').click()">
-        <p>📷 Сделать фото или выбрать из галереи</p>
-        <span>Фото автоматически сожмётся для быстрой обработки</span>
-      </div>
       <img id="previewImg" alt="Предпросмотр">
 
       <div id="scanStatus" class="status-msg"></div>
 
-      <button class="btn btn-primary" onclick="processPhoto()">✨ Распознать слова с фото</button>
+      <button type="button" class="btn btn-primary" onclick="processPhoto()">✨ Распознать слова с фото</button>
 
       <div id="detectedWordsBox" class="hidden" style="margin-top:14px;">
         <label>Найденные слова (нажмите ✕ чтобы убрать лишние):</label>
         <div id="detectedPills" class="pill-list"></div>
-        <button class="btn btn-success" onclick="buildCardsFromPills()">📥 Создать карточки с переводом и значениями</button>
+        <button type="button" class="btn btn-success" onclick="buildCardsFromPills()">📥 Создать карточки с переводом и значениями</button>
       </div>
 
       <div style="margin-top:16px; border-top:1px solid #e2e8f0; padding-top:12px;">
         <label>Или впишите/вставьте слова вручную (через запятую или с новой строки):</label>
         <textarea id="manualWordsInput" rows="3" placeholder="например: run, curious, adventure, bright"></textarea>
-        <button class="btn btn-secondary" onclick="processManualWords()">➕ Создать карточки из текста</button>
+        <button type="button" class="btn btn-secondary" onclick="processManualWords()">➕ Создать карточки из текста</button>
       </div>
     </div>
   </div>
@@ -126,7 +125,7 @@
   <div id="sec-cards" class="section">
     <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
       <span style="font-weight:700;">Мои карточки (<span id="cardsCount">0</span>)</span>
-      <button class="btn btn-danger btn-sm" onclick="clearAllCards()">🗑 Очистить</button>
+      <button type="button" class="btn btn-danger btn-sm" onclick="clearAllCards()">🗑 Очистить</button>
     </div>
     <div id="cardsList"></div>
   </div>
@@ -155,10 +154,10 @@
 <input type="file" id="cardImgUpload" accept="image/*" style="display:none" onchange="onCardImgPicked(event)">
 
 <div class="tab-bar">
-  <button class="tab-btn active" id="tab-scan" onclick="switchTab('scan')"><span class="tab-icon">📷</span>Сканер</button>
-  <button class="tab-btn" id="tab-cards" onclick="switchTab('cards')"><span class="tab-icon">🗂</span>Карточки</button>
-  <button class="tab-btn" id="tab-study" onclick="switchTab('study')"><span class="tab-icon">🧠</span>Учить</button>
-  <button class="tab-btn" id="tab-quiz" onclick="switchTab('quiz')"><span class="tab-icon">✍️</span>Задания</button>
+  <button type="button" class="tab-btn active" id="tab-scan" onclick="switchTab('scan')"><span class="tab-icon">📷</span>Сканер</button>
+  <button type="button" class="tab-btn" id="tab-cards" onclick="switchTab('cards')"><span class="tab-icon">🗂</span>Карточки</button>
+  <button type="button" class="tab-btn" id="tab-study" onclick="switchTab('study')"><span class="tab-icon">🧠</span>Учить</button>
+  <button type="button" class="tab-btn" id="tab-quiz" onclick="switchTab('quiz')"><span class="tab-icon">✍️</span>Задания</button>
 </div>
 
 <script>
@@ -166,3 +165,6 @@ var cards = [];
 var detectedWords = [];
 var compressedBase64 = "";
 var editingCardIndex = -1;
+var studyIndex = 0;
+var studyFlipped = false;
+
