@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>VocabSnap v28</title>
+<title>VocabSnap v29</title>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -30,7 +30,7 @@
   .file-box input[type="file"] { width: 100%; font-size: 14px; }
   .crop-wrap { position: relative; margin-top: 12px; border-radius: 10px; overflow: hidden; background: #0f172a; display: none; }
   #previewImg { width: 100%; display: block; }
-  .shade-top, .shade-bottom { position: absolute; left: 0; right: 0; background: rgba(15, 23, 42, 0.65); pointer-events: none; }
+  .shade-top, .shade-bottom { position: absolute; left: 0; right: 0; background: rgba(15, 23, 42, 0.62); pointer-events: none; }
   .shade-top { top: 0; }
   .shade-bottom { bottom: 0; }
   .crop-frame { position: absolute; left: 0; right: 0; border-top: 3px solid #22c55e; border-bottom: 3px solid #22c55e; pointer-events: none; }
@@ -50,8 +50,8 @@
   .word-main { font-size: 20px; font-weight: 700; color: #0f172a; }
   .word-phonetic { font-size: 13px; color: #64748b; margin-left: 6px; font-weight: 400; }
   .meaning-block { background: #f8fafc; border-left: 3px solid #2563eb; border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
-  .meaning-pos { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; margin-bottom: 2px; }
-  .meaning-ru { font-size: 15px; font-weight: 700; color: #1d4ed8; }
+  .meaning-pos { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; letter-spacing: 0.4px; }
+  .meaning-ru { font-size: 15px; font-weight: 700; color: #1d4ed8; margin-top: 2px; }
   .meaning-ex { font-size: 13px; color: #334155; margin-top: 3px; }
   .word-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .tab-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; padding: 6px 0; z-index: 30; }
@@ -67,7 +67,7 @@
 <body>
 
 <div class="header">
-  <h1 id="headerTitle">📸 VocabSnap v28</h1>
+  <h1 id="headerTitle">📸 VocabSnap v29</h1>
   <div class="header-right">
     <button type="button" id="topHomeBtn" class="home-top-btn hidden">⬅ На главную</button>
     <span class="badge" id="statusBadge">Загрузка...</span>
@@ -95,23 +95,22 @@
 
       <div id="cropControls" class="crop-controls">
         <div class="crop-presets">
-          <button type="button" id="btnPresetBottom" class="btn btn-secondary btn-sm">⬇ Нижняя полоска</button>
-          <button type="button" id="btnPresetTextLine" class="btn btn-secondary btn-sm">🔤 Только подписи</button>
+          <button type="button" id="btnPresetBottom" class="btn btn-secondary btn-sm">⬇ Полоска внизу</button>
           <button type="button" id="btnPresetMid" class="btn btn-secondary btn-sm">⬌ Середина</button>
           <button type="button" id="btnPresetFull" class="btn btn-secondary btn-sm">🖼 Весь кадр</button>
         </div>
-        <div class="slider-row"><span>Верх:</span><input type="range" id="cropTopRange" min="0" max="92" value="60"></div>
-        <div class="slider-row"><span>Низ:</span><input type="range" id="cropBottomRange" min="8" max="100" value="96"></div>
+        <div class="slider-row"><span>Верх:</span><input type="range" id="cropTopRange" min="0" max="90" value="60"></div>
+        <div class="slider-row"><span>Низ:</span><input type="range" id="cropBottomRange" min="10" max="100" value="96"></div>
       </div>
 
       <div id="scanStatus" class="status-msg"></div>
       <button type="button" id="recognizeBtn" class="btn btn-primary">✨ Распознать слова и фразы с фото</button>
 
       <div id="detectedBox" class="hidden" style="margin-top:14px;">
-        <label>Распознанные слова (нажмите ✕ чтобы удалить лишнее):</label>
+        <label>Распознанные слова и фразы (нажмите ✕ чтобы удалить лишнее):</label>
         <div id="detectedPills" class="pill-list"></div>
         <div style="display:flex; gap:6px; margin-top:8px;">
-          <input type="text" id="addPhraseInput" placeholder="Добавить или поправить слово/фразу...">
+          <input type="text" id="addPhraseInput" placeholder="Добавить или исправить фразу...">
           <button type="button" id="addPhraseBtn" class="btn btn-secondary btn-sm">➕</button>
         </div>
         <button type="button" id="createFromDetectedBtn" class="btn btn-success">📥 Создать карточки</button>
@@ -120,7 +119,7 @@
 
     <div class="card">
       <div class="card-title">2. Быстрый ввод слов или фраз вручную</div>
-      <textarea id="manualInput" rows="3" placeholder="Впишите слова через запятую или с новой строки, например: skip, rollerblade, fly, do a handstand, walk, run, carry"></textarea>
+      <textarea id="manualInput" rows="3" placeholder="Впишите слова через запятую или с новой строки, например: walk, skip, fly, do a handstand"></textarea>
       <div id="manualStatus" class="status-msg"></div>
       <button type="button" id="createManualBtn" class="btn btn-primary">➕ Создать карточки из текста</button>
     </div>
@@ -178,67 +177,65 @@
   var studyFlipped = false;
   var currentQuizCard = null;
 
-  var modernLexicon = {
+  var builtinLexicon = {
     "skip": {
       phonetic: "/skɪp/",
       senses: [
         { pos: "глагол", ru: "прыгать через скакалку", ex: "I can skip very fast." },
-        { pos: "глагол", ru: "пропускать (занятие, шаг, приём пищи)", ex: "Do not skip breakfast." },
-        { pos: "существительное", ru: "прыжок, подскок", ex: "She walks with a happy skip." },
-        { pos: "существительное", ru: "пропуск (в записи, в очереди)", ex: "There is a skip in the song." }
+        { pos: "глагол", ru: "пропускать (занятие, шаг)", ex: "Do not skip breakfast." },
+        { pos: "существительное", ru: "лёгкий прыжок, подскок", ex: "She walks with a happy skip." },
+        { pos: "существительное", ru: "пропуск (в тексте, записи)", ex: "There is a skip in the song." }
       ]
     },
     "rollerblade": {
       phonetic: "/ˈrəʊləbleɪd/",
       senses: [
         { pos: "глагол", ru: "кататься на роликовых коньках", ex: "We rollerblade in the park." },
-        { pos: "существительное", ru: "роликовый конёк", ex: "He has new rollerblades." }
+        { pos: "существительное", ru: "роликовый конёк", ex: "Put on your rollerblades." }
       ]
     },
     "fly": {
       phonetic: "/flaɪ/",
       senses: [
-        { pos: "глагол", ru: "летать, лететь на самолёте", ex: "A fly can fly." },
-        { pos: "существительное", ru: "муха", ex: "There is a small fly on the table." }
+        { pos: "глагол", ru: "летать", ex: "A fly can fly." },
+        { pos: "существительное", ru: "муха", ex: "Look at that small fly." }
       ]
     },
     "do a handstand": {
       phonetic: "/duː ə ˈhændstænd/",
       senses: [
-        { pos: "выражение", ru: "стоять на руках", ex: "He can do a handstand." }
+        { pos: "фраза", ru: "стоять на руках", ex: "He can do a handstand." }
       ]
     },
     "walk": {
       phonetic: "/wɔːk/",
       senses: [
         { pos: "глагол", ru: "ходить пешком, гулять", ex: "He walks to school every day." },
-        { pos: "существительное", ru: "прогулка пешком", ex: "Let us go for a walk in the park." }
+        { pos: "существительное", ru: "прогулка", ex: "Let us go for a walk." }
       ]
     },
     "run": {
       phonetic: "/rʌn/",
       senses: [
         { pos: "глагол", ru: "бегать, бежать", ex: "Dogs can run very fast." },
-        { pos: "глагол", ru: "управлять, вести (дело, магазин)", ex: "They run a small cafe." },
-        { pos: "существительное", ru: "пробежка", ex: "I go for a run every morning." }
+        { pos: "существительное", ru: "пробежка, бег", ex: "I go for a run in the morning." }
       ]
     },
     "carry": {
       phonetic: "/ˈkæri/",
       senses: [
-        { pos: "глагол", ru: "нести, носить в руках", ex: "Please help me carry this heavy box." },
-        { pos: "глагол", ru: "носить с собой (телефон, ключи)", ex: "I always carry my phone in my bag." }
+        { pos: "глагол", ru: "нести, носить", ex: "Please help me carry this box." }
       ]
     }
   };
 
   try {
-    var saved = localStorage.getItem("vocabsnap_cards_v28");
+    var saved = localStorage.getItem("vocabsnap_cards_v29");
     if (saved) cards = JSON.parse(saved);
   } catch (e) {}
 
   function saveCards() {
-    try { localStorage.setItem("vocabsnap_cards_v28", JSON.stringify(cards)); } catch (e) {}
+    try { localStorage.setItem("vocabsnap_cards_v29", JSON.stringify(cards)); } catch (e) {}
     document.getElementById("cardsCount").textContent = String(cards.length);
   }
 
@@ -258,11 +255,8 @@
     document.getElementById("sec-" + name).classList.add("active");
     document.getElementById("tab-" + name).classList.add("active");
     var topHome = document.getElementById("topHomeBtn");
-    if (name === "scan") {
-      topHome.classList.add("hidden");
-    } else {
-      topHome.classList.remove("hidden");
-    }
+    if (name === "scan") topHome.classList.add("hidden");
+    else topHome.classList.remove("hidden");
     if (name === "cards") renderCards();
     if (name === "study") renderStudy();
     if (name === "quiz") startQuiz();
@@ -273,8 +267,8 @@
     var botR = document.getElementById("cropBottomRange");
     var t = parseInt(topR.value, 10);
     var b = parseInt(botR.value, 10);
-    if (b <= t + 4) {
-      b = Math.min(100, t + 5);
+    if (b <= t + 5) {
+      b = Math.min(100, t + 6);
       botR.value = String(b);
     }
     cropTopPct = t;
@@ -304,10 +298,10 @@
       document.getElementById("cropTopRange").value = "60";
       document.getElementById("cropBottomRange").value = "96";
       updateCropOverlay();
-      showStatus("scanStatus", "✅ Фото загружено! Сдвиньте зелёную рамку на слова и нажмите «Распознать слова и фразы с фото».", "status-ok");
+      showStatus("scanStatus", "✅ Фото загружено! Сдвиньте рамку на слова и нажмите «Распознать слова и фразы с фото».", "status-ok");
     };
     img.onerror = function() {
-      showStatus("scanStatus", "❌ Не удалось открыть этот формат фото. Сделайте скриншот страницы или впишите слова в блок №2.", "status-err");
+      showStatus("scanStatus", "❌ Не удалось открыть фото. Сделайте скриншот или впишите слова в блок №2.", "status-err");
     };
     img.src = url;
   }
@@ -315,10 +309,10 @@
   function buildCropCanvas() {
     var sy = Math.round(loadedImgObj.height * (cropTopPct / 100));
     var sh = Math.max(20, Math.round(loadedImgObj.height * ((cropBottomPct - cropTopPct) / 100)));
-    var scale = Math.min(2.2, Math.max(1.2, 1600 / loadedImgObj.width));
+    var scale = Math.min(2.2, Math.max(1.4, 1500 / loadedImgObj.width));
     var cw = Math.round(loadedImgObj.width * scale);
     var ch = Math.round(sh * scale);
-    var pad = 36;
+    var pad = 28;
 
     var canvas = document.createElement("canvas");
     canvas.width = cw + pad * 2;
@@ -330,83 +324,73 @@
     return canvas;
   }
 
-  function cleanSingleToken(raw) {
-    var s = raw.toLowerCase().replace(/[^a-z'-]/g, "").trim();
-    if (s === "fy" || s === "lly") return "fly";
-    if (s === "kip" || s === "skp") return "skip";
-    if (s === "doa") return "do a";
-    return s;
+  function fixOcrToken(txt) {
+    var s = txt.toLowerCase().replace(/[^a-z\s'-]/g, " ").replace(/\s+/g, " ").trim();
+    s = s.replace(/^doa\s+/, "do a ");
+    s = s.replace(/^kip$/, "skip");
+    s = s.replace(/^fy$/, "fly");
+    s = s.replace(/^wak$/, "walk");
+    return s.trim();
   }
 
-  function extractPhrasesClean(data) {
+  function extractPhrasesFromTesseract(data) {
     var words = (data && data.words) ? data.words : [];
-    var boxes = [];
+    var cleanBoxes = [];
     for (var i = 0; i < words.length; i++) {
       var w = words[i];
-      var conf = w.confidence || 0;
-      var txt = cleanSingleToken(w.text || "");
+      var txt = (w.text || "").replace(/[^a-zA-Z'-]/g, "").toLowerCase();
       if (!txt) continue;
-      if (conf < 58) continue;
-      if (txt.length === 1 && txt !== "a" && txt !== "i") continue;
+      if ((w.confidence || 0) < 40 && txt.length < 3) continue;
       var b = w.bbox || { x0: 0, y0: 0, x1: 10, y1: 10 };
+      var cx = (b.x0 + b.x1) / 2;
+      var cy = (b.y0 + b.y1) / 2;
+
       var isDup = false;
-      for (var d = 0; d < boxes.length; d++) {
-        if (boxes[d].text === txt && Math.abs(boxes[d].x0 - b.x0) < 25 && Math.abs(boxes[d].y0 - b.y0) < 20) {
+      for (var d = 0; d < cleanBoxes.length; d++) {
+        if (cleanBoxes[d].text === txt && Math.abs(cleanBoxes[d].cx - cx) < 25 && Math.abs(cleanBoxes[d].cy - cy) < 20) {
           isDup = true;
           break;
         }
       }
-      if (isDup) continue;
-      boxes.push({
-        text: txt,
-        x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1,
-        cx: (b.x0 + b.x1) / 2,
-        cy: (b.y0 + b.y1) / 2,
-        h: Math.max(10, b.y1 - b.y0),
-        used: false
-      });
-    }
-
-    if (boxes.length === 0) {
-      var raw = (data && data.text) ? data.text : "";
-      var parts = raw.split(/[^a-zA-Z'-]+/);
-      var fb = [];
-      for (var k = 0; k < parts.length; k++) {
-        var t = cleanSingleToken(parts[k]);
-        if (t.length >= 2 && fb.indexOf(t) === -1) fb.push(t);
+      if (!isDup) {
+        cleanBoxes.push({
+          text: txt,
+          x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1,
+          cx: cx, cy: cy,
+          h: Math.max(8, b.y1 - b.y0)
+        });
       }
-      return fb;
     }
 
-    boxes.sort(function(a, b) {
+    cleanBoxes.sort(function(a, b) {
       if (Math.abs(a.cy - b.cy) < Math.min(a.h, b.h) * 0.55) return a.x0 - b.x0;
       return a.cy - b.cy;
     });
 
-    var rowGroups = [];
-    for (var j = 0; j < boxes.length; j++) {
-      var box = boxes[j];
+    var lines = [];
+    for (var j = 0; j < cleanBoxes.length; j++) {
+      var box = cleanBoxes[j];
       var placed = false;
-      for (var r = 0; r < rowGroups.length; r++) {
-        var last = rowGroups[r][rowGroups[r].length - 1];
-        var sameY = Math.abs(box.cy - last.cy) < Math.max(box.h, last.h) * 0.55;
-        var gapX = box.x0 - last.x1;
-        if (sameY && gapX >= -4 && gapX < Math.max(box.h, last.h) * 0.72) {
-          rowGroups[r].push(box);
+      for (var l = 0; l < lines.length; l++) {
+        var last = lines[l][lines[l].length - 1];
+        var sameRow = Math.abs(box.cy - last.cy) < Math.max(box.h, last.h) * 0.55;
+        var closeX = (box.x0 - last.x1) >= -4 && (box.x0 - last.x1) < Math.max(box.h, last.h) * 0.75;
+        if (sameRow && closeX) {
+          lines[l].push(box);
           placed = true;
           break;
         }
       }
-      if (!placed) rowGroups.push([box]);
+      if (!placed) lines.push([box]);
     }
 
-    var lines = [];
-    for (var m = 0; m < rowGroups.length; m++) {
-      var g = rowGroups[m];
-      var phrase = g.map(function(x) { return x.text; }).join(" ");
-      var x0 = g[0].x0, x1 = g[g.length - 1].x1;
-      var y0 = g[0].y0, y1 = g[g.length - 1].y1;
-      lines.push({
+    var lineObjs = [];
+    for (var m = 0; m < lines.length; m++) {
+      var grp = lines[m];
+      var phrase = grp.map(function(x) { return x.text; }).join(" ");
+      var x0 = grp[0].x0, x1 = grp[grp.length - 1].x1;
+      var y0 = grp[0].y0, y1 = grp[0].y1;
+      lineObjs.push({
         text: phrase,
         cx: (x0 + x1) / 2,
         y0: y0, y1: y1,
@@ -415,32 +399,30 @@
       });
     }
 
-    var result = [];
-    for (var a = 0; a < lines.length; a++) {
-      if (lines[a].used) continue;
-      var cur = lines[a];
+    var merged = [];
+    for (var a = 0; a < lineObjs.length; a++) {
+      if (lineObjs[a].used) continue;
+      var cur = lineObjs[a];
       cur.used = true;
-      var full = cur.text;
-      if (cur.text === "do a" || cur.text.length <= 5) {
-        for (var b = a + 1; b < lines.length; b++) {
-          if (lines[b].used) continue;
-          var nxt = lines[b];
-          var dy = nxt.y0 - cur.y1;
-          var dx = Math.abs(nxt.cx - cur.cx);
-          if (dy >= -2 && dy < cur.h * 1.4 && dx < cur.h * 2.2) {
-            full = full + " " + nxt.text;
-            nxt.used = true;
-            break;
-          }
+      var fullText = cur.text;
+      for (var b = a + 1; b < lineObjs.length; b++) {
+        if (lineObjs[b].used) continue;
+        var nxt = lineObjs[b];
+        var dy = nxt.y0 - cur.y1;
+        var dx = Math.abs(nxt.cx - cur.cx);
+        if (dy >= -3 && dy < cur.h * 1.4 && dx < cur.h * 2.5) {
+          fullText = fullText + " " + nxt.text;
+          nxt.used = true;
+          break;
         }
       }
-      full = full.replace(/\s+/g, " ").trim();
-      var stop = { "the": 1, "and": 1, "for": 1, "you": 1, "are": 1, "can": 1, "a": 1 };
-      if (full.length >= 2 && !stop[full] && result.indexOf(full) === -1) {
-        result.push(full);
+      var fixed = fixOcrToken(fullText);
+      var stop = { "the": 1, "and": 1, "for": 1, "you": 1, "are": 1, "can": 1 };
+      if (fixed.length >= 2 && !stop[fixed] && merged.indexOf(fixed) === -1) {
+        merged.push(fixed);
       }
     }
-    return result;
+    return merged;
   }
 
   function recognizePhoto() {
@@ -449,29 +431,29 @@
       return;
     }
     if (typeof Tesseract === "undefined") {
-      showStatus("scanStatus", "⚠️ Модуль распознавания ещё загружается. Подождите 3 секунды и нажмите снова (или впишите слова в блок №2).", "status-err");
+      showStatus("scanStatus", "⚠️ Модуль распознавания ещё загружается. Подождите 3 секунды или впишите слова в блок №2.", "status-err");
       return;
     }
-    showStatus("scanStatus", "🔍 Читаем слова с полоски (5–10 сек)...", "status-info");
+    showStatus("scanStatus", "🔍 Читаем полоску со словами (5–10 сек)...", "status-info");
     var canvas = buildCropCanvas();
     Tesseract.recognize(canvas, "eng", {
       logger: function(m) {
         if (m && m.status === "recognizing text") {
           var pct = Math.round((m.progress || 0) * 100);
-          showStatus("scanStatus", "🔍 Распознаём текст: " + pct + "%...", "status-info");
+          showStatus("scanStatus", "🔍 Читаем полоску: " + pct + "%...", "status-info");
         }
       }
     }).then(function(res) {
-      var list = extractPhrasesClean(res.data);
+      var list = extractPhrasesFromTesseract(res.data);
       if (list.length === 0) {
-        showStatus("scanStatus", "⚠️ Слова не распознались. Попробуйте сдвинуть ползунки «Верх» и «Низ» так, чтобы в рамке были только буквы без рисунков.", "status-err");
+        showStatus("scanStatus", "⚠️ Слова не распознались. Подвиньте ползунки «Верх» и «Низ» ближе к буквам.", "status-err");
         return;
       }
       detectedItems = list;
       renderDetectedPills();
-      showStatus("scanStatus", "✅ Распознано: " + list.length + ". Удалите лишнее крестиком ✕ или поправьте в поле ниже.", "status-ok");
+      showStatus("scanStatus", "✅ Найдено: " + list.length + ". Уберите лишнее и нажмите «Создать карточки».", "status-ok");
     }).catch(function(err) {
-      showStatus("scanStatus", "❌ Ошибка: " + (err && err.message ? err.message : "сбой"), "status-err");
+      showStatus("scanStatus", "❌ Ошибка чтения: " + (err && err.message ? err.message : "сбой"), "status-err");
     });
   }
 
@@ -523,29 +505,22 @@
       "adjective": "прилагательное",
       "adverb": "наречие"
     };
-    return map[pos] || pos || "значение";
+    return map[pos] || pos || "слово";
   }
 
   function makeA1Example(word, pos) {
     var w = word.toLowerCase();
     if (w.indexOf(" ") !== -1) return "I can " + w + ".";
-    if (pos === "verb") return "People can " + w + " every day.";
-    if (pos === "noun") return "This is a " + w + ".";
+    if (pos === "verb") return "I " + w + " every day.";
+    if (pos === "noun") return "This is a good " + w + ".";
     if (pos === "adjective") return "It is very " + w + ".";
     return "I use the word " + w + ".";
   }
 
-  function cleanRuTranslation(txt) {
-    if (!txt) return "";
-    var s = txt.toLowerCase().trim();
-    if (s === "скип" || s === "роллерблейд") return "";
-    return s;
-  }
-
   function buildSingleCard(word) {
     var key = word.toLowerCase().trim();
-    if (modernLexicon[key]) {
-      var preset = modernLexicon[key];
+    if (builtinLexicon[key]) {
+      var preset = builtinLexicon[key];
       return Promise.resolve({
         word: word,
         phonetic: preset.phonetic,
@@ -559,21 +534,22 @@
       senses: []
     };
 
-    var ruPool = [];
     var pTrans = fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(word) + "&langpair=en|ru")
       .then(function(r) { return r.json(); })
       .then(function(d) {
-        if (d && d.responseData && d.responseData.translatedText) {
-          var m = cleanRuTranslation(d.responseData.translatedText);
-          if (m) ruPool.push(m);
-        }
+        var mainRu = (d && d.responseData && d.responseData.translatedText) ? d.responseData.translatedText.toLowerCase().trim() : "";
+        var extraRu = [];
         if (d && Array.isArray(d.matches)) {
           for (var i = 0; i < d.matches.length; i++) {
-            var cand = cleanRuTranslation(d.matches[i].translation || "");
-            if (cand && cand.length < 35 && ruPool.indexOf(cand) === -1 && ruPool.length < 3) {
-              ruPool.push(cand);
+            var cand = (d.matches[i].translation || "").toLowerCase().trim();
+            if (cand && cand !== mainRu && cand.length < 32 && extraRu.indexOf(cand) === -1 && extraRu.length < 2) {
+              extraRu.push(cand);
             }
           }
+        }
+        if (mainRu) card.senses.push({ pos: "основное", ru: mainRu, ex: makeA1Example(word, "") });
+        for (var j = 0; j < extraRu.length; j++) {
+          card.senses.push({ pos: "значение", ru: extraRu[j], ex: makeA1Example(word, "") });
         }
       })
       .catch(function() {});
@@ -587,19 +563,18 @@
             if (entry.phonetic) card.phonetic = entry.phonetic;
             var meanings = entry.meanings || [];
             for (var m = 0; m < meanings.length; m++) {
-              if (card.senses.length >= 3) break;
               var pos = meanings[m].partOfSpeech || "";
               var defs = meanings[m].definitions || [];
               if (defs.length > 0) {
-                var exText = (defs[0].example && defs[0].example.length <= 55)
+                var exText = (defs[0].example && defs[0].example.length <= 50)
                   ? defs[0].example
                   : makeA1Example(word, pos);
-                var ruVal = ruPool[card.senses.length] || ruPool[0] || "(" + posToRu(pos) + ")";
-                card.senses.push({
-                  pos: posToRu(pos),
-                  ru: ruVal,
-                  ex: exText
-                });
+                if (card.senses[m]) {
+                  card.senses[m].pos = posToRu(pos);
+                  card.senses[m].ex = exText;
+                } else if (card.senses.length < 3) {
+                  card.senses.push({ pos: posToRu(pos), ru: defs[0].definition, ex: exText });
+                }
               }
             }
           })
@@ -608,13 +583,7 @@
 
     return Promise.all([pTrans, pDict]).then(function() {
       if (card.senses.length === 0) {
-        if (ruPool.length > 0) {
-          for (var i = 0; i < ruPool.length; i++) {
-            card.senses.push({ pos: "значение", ru: ruPool[i], ex: makeA1Example(word, "") });
-          }
-        } else {
-          card.senses.push({ pos: "значение", ru: "нажмите ✏️ чтобы вписать перевод", ex: makeA1Example(word, "") });
-        }
+        card.senses.push({ pos: "слово", ru: "нажмите ✏️ чтобы указать перевод", ex: makeA1Example(word, "") });
       }
       return card;
     });
@@ -625,7 +594,7 @@
       showStatus(statusId, "⚠️ Список слов пуст.", "status-err");
       return;
     }
-    showStatus(statusId, "⏳ Создаём карточки с основными значениями и примерами A1–A2 (" + list.length + ")...", "status-info");
+    showStatus(statusId, "⏳ Создаём карточки со значениями и примерами A1–A2 (" + list.length + ")...", "status-info");
     var tasks = [];
     for (var i = 0; i < list.length; i++) {
       tasks.push(buildSingleCard(list[i]));
@@ -636,7 +605,7 @@
       }
       saveCards();
       showStatus(statusId, "🎉 Готово! Создано карточек: " + created.length, "status-ok");
-      setTimeout(function() { switchTab("cards"); }, 500);
+      setTimeout(function() { switchTab("cards"); }, 450);
     });
   }
 
@@ -721,7 +690,7 @@
           var nextRu = prompt("Перевод для «" + c.word + "»:", curRu);
           if (nextRu !== null && nextRu.trim()) {
             if (!c.senses || c.senses.length === 0) {
-              c.senses = [{ pos: "значение", ru: nextRu.trim(), ex: makeA1Example(c.word, "") }];
+              c.senses = [{ pos: "слово", ru: nextRu.trim(), ex: makeA1Example(c.word, "") }];
             } else {
               c.senses[0].ru = nextRu.trim();
             }
@@ -794,16 +763,16 @@
       fc.style.textAlign = "left";
       for (var s = 0; s < senses.length; s++) {
         var row = document.createElement("div");
-        row.style.cssText = "margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #e2e8f0;";
-        var rTitle = document.createElement("div");
-        rTitle.style.cssText = "font-size:16px;font-weight:700;color:#2563eb;";
-        rTitle.textContent = (s + 1) + ". " + senses[s].ru + (senses[s].pos ? " (" + senses[s].pos + ")" : "");
-        row.appendChild(rTitle);
+        row.style.cssText = "background:#f8fafc;border-left:3px solid #2563eb;padding:8px 10px;border-radius:8px;margin-bottom:8px;";
+        var ru = document.createElement("div");
+        ru.style.cssText = "font-size:16px;font-weight:700;color:#2563eb;";
+        ru.textContent = (senses[s].pos ? ("[" + senses[s].pos + "] ") : "") + senses[s].ru;
+        row.appendChild(ru);
         if (senses[s].ex) {
-          var rEx = document.createElement("div");
-          rEx.style.cssText = "font-size:13px;color:#475569;margin-top:3px;";
-          rEx.textContent = "💬 " + senses[s].ex;
-          row.appendChild(rEx);
+          var ex = document.createElement("div");
+          ex.style.cssText = "font-size:13px;color:#475569;margin-top:3px;";
+          ex.textContent = "💬 " + senses[s].ex;
+          row.appendChild(ex);
         }
         fc.appendChild(row);
       }
@@ -829,105 +798,141 @@
     box.appendChild(cardDiv);
   }
 
-  function normalizeClean(s) {
+  function normalizeEn(s) {
     return s.toLowerCase().replace(/[.!?,;:"()]/g, " ").replace(/\s+/g, " ").trim();
   }
 
-  function getThirdPersonForm(base) {
-    var w = base.toLowerCase().trim();
-    if (w === "do a handstand") return "does a handstand";
-    if (w === "have") return "has";
-    if (w === "go") return "goes";
-    if (w === "do") return "does";
-    if (/[^aeiou]y$/.test(w)) return w.slice(0, -1) + "ies";
-    if (/(s|sh|ch|x|z|o)$/.test(w)) return w + "es";
-    return w + "s";
+  function makeThirdPersonVerb(verb) {
+    var v = verb.toLowerCase().trim();
+    if (v === "have") return "has";
+    if (v === "do") return "does";
+    if (v === "go") return "goes";
+    if (/[^aeiou]y$/.test(v)) return v.slice(0, -1) + "ies";
+    if (/(s|sh|ch|x|z|o)$/.test(v)) return v + "es";
+    return v + "s";
   }
 
-  function getIngForm(base) {
-    var w = base.toLowerCase().trim();
-    if (w === "do a handstand") return "doing a handstand";
-    if (w === "skip") return "skipping";
-    if (w === "run") return "running";
-    if (w.endsWith("e") && w.length > 2) return w.slice(0, -1) + "ing";
-    return w + "ing";
+  function getAcceptedForms(targetPhrase) {
+    var base = targetPhrase.toLowerCase().trim();
+    var forms = [base];
+    var parts = base.split(" ");
+    var head = parts[0];
+    var rest = parts.slice(1).join(" ");
+    var sHead = makeThirdPersonVerb(head);
+    forms.push(rest ? (sHead + " " + rest) : sHead);
+    if (head === "do" && rest) forms.push("does " + rest);
+    if (head === "have" && rest) forms.push("has " + rest);
+    var ingHead = head.endsWith("e") && head.length > 2 ? (head.slice(0, -1) + "ing") : (head + "ing");
+    forms.push(rest ? (ingHead + " " + rest) : ingHead);
+    return forms;
   }
 
-  function checkGrammarA1A2(rawSentence, cardObj) {
-    var s = normalizeClean(rawSentence);
-    var tokens = s ? s.split(" ") : [];
-    var base = normalizeClean(cardObj.word);
-    var thirdForm = getThirdPersonForm(base);
-    var ingForm = getIngForm(base);
+  function checkGrammarA1A2(rawSent, cardObj) {
+    var clean = normalizeEn(rawSent);
+    var tokens = clean.split(" ");
+    var targetBase = normalizeEn(cardObj.word);
+    var accepted = getAcceptedForms(targetBase);
 
-    if (tokens.length < 2) {
-      return { ok: false, msg: "⚠️ Напишите полное предложение (например: I can " + base + ")." };
-    }
-
-    if (/dont/.test(s)) {
-      return { ok: false, msg: "❌ Грамматическая ошибка: слово «dont» пишется с апострофом — don't (или doesn't для he/she/it)." };
-    }
-    if (/doesnt/.test(s)) {
-      return { ok: false, msg: "❌ Грамматическая ошибка: слово «doesnt» пишется с апострофом — doesn't." };
-    }
-    if (/cant/.test(s)) {
-      return { ok: false, msg: "❌ Грамматическая ошибка: слово «cant» пишется с апострофом — can't." };
-    }
-    if (/im/.test(s)) {
-      return { ok: false, msg: "❌ Грамматическая ошибка: «im» пишется как I'm или I am." };
+    var foundForm = "";
+    for (var i = 0; i < accepted.length; i++) {
+      if ((" " + clean + " ").indexOf(" " + accepted[i] + " ") !== -1) {
+        foundForm = accepted[i];
+        break;
+      }
     }
 
-    if (/(he|she|it)\s+don't/.test(s) || /(he|she|it)\s+do\s+not/.test(s)) {
-      return { ok: false, msg: "❌ Грамматическая ошибка: после he / she / it в отрицании используется doesn't (does not), а не don't." };
-    }
-    if (/(i|you|we|they)\s+doesn't/.test(s) || /(i|you|we|they)\s+does\s+not/.test(s)) {
-      return { ok: false, msg: "❌ Грамматическая ошибка: после I / you / we / they используется don't (do not), а не doesn't." };
-    }
-
-    if (/i\s+(is|are)/.test(s)) {
-      return { ok: false, msg: "❌ Грамматическая ошибка: с местоимением I используется глагол am (I am...), а не is/are." };
-    }
-    if (/(he|she|it)\s+(am|are)/.test(s)) {
-      return { ok: false, msg: "❌ Грамматическая ошибка: с he / she / it используется глагол is, а не am/are." };
-    }
-    if (/(you|we|they)\s+(am|is)/.test(s)) {
-      return { ok: false, msg: "❌ Грамматическая ошибка: с you / we / they используется глагол are, а не am/is." };
+    if (!foundForm) {
+      return {
+        ok: false,
+        msg: "❌ В предложении не использовано изучаемое слово или фраза «" + cardObj.word + "»."
+      };
     }
 
-    var hasBase = s.indexOf(base) !== -1;
-    var hasThird = s.indexOf(thirdForm) !== -1;
-    var hasIng = s.indexOf(ingForm) !== -1;
+    if (tokens.length < 3) {
+      return {
+        ok: false,
+        msg: "⚠️ Предложение слишком короткое. Добавьте подлежащее и глагол (например: I " + targetBase + " every day)."
+      };
+    }
 
-    if (!hasBase && !hasThird && !hasIng) {
-      return { ok: false, msg: "❌ В предложении не использовано слово или фраза «" + cardObj.word + "» (или его форма «" + thirdForm + "»)." };
+    if (/dont/.test(clean) || /doesnt/.test(clean) || /cant/.test(clean) || /isnt/.test(clean) || /arent/.test(clean)) {
+      return {
+        ok: false,
+        msg: "❌ Пропущен апостроф в отрицании: пишите don't, doesn't, can't, isn't или aren't."
+      };
+    }
+
+    if (/(he|she|it)\s+don't/.test(clean) || /(he|she|it)\s+do\s+not/.test(clean)) {
+      return {
+        ok: false,
+        msg: "❌ Ошибка согласования: после he / she / it в отрицании используется doesn't (does not), а не don't."
+      };
+    }
+
+    if (/(i|you|we|they)\s+doesn't/.test(clean) || /(i|you|we|they)\s+does\s+not/.test(clean)) {
+      return {
+        ok: false,
+        msg: "❌ Ошибка согласования: после I / you / we / they используется don't (do not), а не doesn't."
+      };
+    }
+
+    if (/i\s+(is|are)/.test(clean)) {
+      return { ok: false, msg: "❌ После I используется форма am (I am...), а не is/are." };
+    }
+    if (/(he|she|it)\s+(am|are)/.test(clean)) {
+      return { ok: false, msg: "❌ После he / she / it используется форма is, а не am/are." };
+    }
+    if (/(you|we|they)\s+(am|is)/.test(clean)) {
+      return { ok: false, msg: "❌ После you / we / they используется форма are, а не am/is." };
     }
 
     var isVerbCard = false;
     var senses = cardObj.senses || [];
-    for (var i = 0; i < senses.length; i++) {
-      if (senses[i].pos && (senses[i].pos.indexOf("глагол") !== -1 || senses[i].pos.indexOf("выражение") !== -1)) {
+    for (var s = 0; s < senses.length; s++) {
+      var p = (senses[s].pos || "").toLowerCase();
+      if (p.indexOf("глагол") !== -1 || p.indexOf("фраза") !== -1 || p === "verb") {
         isVerbCard = true;
+        break;
+      }
+    }
+    if (senses.length === 0) isVerbCard = true;
+
+    var baseHead = targetBase.split(" ")[0];
+    var thirdHead = makeThirdPersonVerb(baseHead);
+    var thirdFull = targetBase.split(" ").length > 1
+      ? (thirdHead + " " + targetBase.split(" ").slice(1).join(" "))
+      : thirdHead;
+
+    if (isVerbCard && baseHead !== thirdHead) {
+      var direct3rdRegex = new RegExp("\b(he|she|it|my friend|the boy|the girl|the dog|the cat)\s+" + baseHead + "\b");
+      if (direct3rdRegex.test(clean)) {
+        return {
+          ok: false,
+          msg: "❌ Ошибка в форме глагола: после he / she / it в Present Simple нужно окончание -s / -es → «" + thirdFull + "»."
+        };
+      }
+
+      var wrongPluralSRegex = new RegExp("\b(i|you|we|they)\s+" + thirdHead + "\b");
+      if (wrongPluralSRegex.test(clean)) {
+        return {
+          ok: false,
+          msg: "❌ Лишнее окончание -s: после I / you / we / they используется начальная форма глагола «" + targetBase + "»."
+        };
+      }
+
+      var modalPlusSRegex = new RegExp("\b(can|can't|cannot|must|will|won't|don't|doesn't|to)\s+" + thirdHead + "\b");
+      if (modalPlusSRegex.test(clean)) {
+        return {
+          ok: false,
+          msg: "❌ После can / don't / doesn't / to ставится начальная форма глагола без -s → «" + targetBase + "»."
+        };
       }
     }
 
-    if (isVerbCard) {
-      var direct3rdPattern = new RegExp("\b(he|she|it)\s+(always\s+|often\s+|usually\s+|sometimes\s+)?" + base.replace(/[.*+?^${}()|[\]\]/g, "\$&") + "\b");
-      if (direct3rdPattern.test(s) && base !== thirdForm) {
-        return { ok: false, msg: "❌ Грамматическая ошибка: после he / she / it в Present Simple глагол получает окончание -s / -es: «" + thirdForm + "» (например: He " + thirdForm + "...)." };
-      }
-
-      var afterModalPattern = new RegExp("\b(can|can't|cannot|must|will|won't|don't|doesn't|to)\s+" + thirdForm.replace(/[.*+?^${}()|[\]\]/g, "\$&") + "\b");
-      if (afterModalPattern.test(s) && base !== thirdForm) {
-        return { ok: false, msg: "❌ Грамматическая ошибка: после модальных глаголов (can, must, will), don't / doesn't и частицы to используется начальная форма глагола без окончания -s: «" + base + "»." };
-      }
-
-      var afterBePattern = new RegExp("\b(am|is|are|was|were)\s+" + base.replace(/[.*+?^${}()|[\]\]/g, "\$&") + "\b");
-      if (afterBePattern.test(s)) {
-        return { ok: false, msg: "❌ Грамматическая ошибка: после am / is / are смысловой глагол используется с окончанием -ing («" + ingForm + "»), либо уберите am/is/are." };
-      }
-    }
-
-    return { ok: true, msg: "🎉 Грамматически верно! Отличное предложение уровня A1–A2." };
+    return {
+      ok: true,
+      msg: "✅ Грамматически верно! Отличное предложение уровня A1–A2."
+    };
   }
 
   function startQuiz() {
@@ -940,7 +945,7 @@
     var idx = Math.floor(Math.random() * cards.length);
     currentQuizCard = cards[idx];
     var senses = currentQuizCard.senses || [];
-    var allRu = senses.map(function(x) { return x.ru + (x.pos ? " (" + x.pos + ")" : ""); }).join("; ");
+    var allRu = senses.map(function(x) { return (x.pos ? ("[" + x.pos + "] ") : "") + x.ru; }).join("; ");
 
     box.innerHTML = "";
     var cardDiv = document.createElement("div");
@@ -949,11 +954,11 @@
     if (type === "write_en") {
       var lbl = document.createElement("div");
       lbl.style.cssText = "font-size:13px;color:#64748b;";
-      lbl.textContent = "Напишите слово или фразу по-английски:";
+      lbl.textContent = "Напишите слово или фразу по-английски по переводу:";
       cardDiv.appendChild(lbl);
 
       var ruBox = document.createElement("div");
-      ruBox.style.cssText = "font-size:20px;font-weight:700;color:#2563eb;margin:8px 0 12px 0;";
+      ruBox.style.cssText = "font-size:19px;font-weight:700;color:#2563eb;margin:8px 0 12px 0;line-height:1.4;";
       ruBox.textContent = allRu;
       cardDiv.appendChild(ruBox);
 
@@ -971,8 +976,8 @@
       chkBtn.className = "btn btn-primary";
       chkBtn.textContent = "✅ Проверить ответ";
       chkBtn.onclick = function() {
-        var userAns = normalizeClean(inp.value);
-        var rightAns = normalizeClean(currentQuizCard.word);
+        var userAns = normalizeEn(inp.value);
+        var rightAns = normalizeEn(currentQuizCard.word);
         if (!userAns) {
           fb.textContent = "⚠️ Сначала напишите слово или фразу.";
           fb.className = "status-msg status-err";
@@ -991,13 +996,18 @@
     } else {
       var lbl2 = document.createElement("div");
       lbl2.style.cssText = "font-size:13px;color:#64748b;";
-      lbl2.textContent = "Составьте грамматически правильное предложение уровня A1–A2 со словом:";
+      lbl2.textContent = "Составьте простое предложение уровня A1–A2 со словом:";
       cardDiv.appendChild(lbl2);
 
       var targetBox = document.createElement("div");
       targetBox.style.cssText = "font-size:21px;font-weight:800;color:#0f172a;margin:6px 0;";
-      targetBox.textContent = currentQuizCard.word + " — " + allRu;
+      targetBox.textContent = currentQuizCard.word;
       cardDiv.appendChild(targetBox);
+
+      var ruSub = document.createElement("div");
+      ruSub.style.cssText = "font-size:14px;color:#2563eb;font-weight:600;margin-bottom:8px;";
+      ruSub.textContent = allRu;
+      cardDiv.appendChild(ruSub);
 
       var hintEx = (senses[0] && senses[0].ex) ? senses[0].ex : makeA1Example(currentQuizCard.word, "");
       var tip = document.createElement("div");
@@ -1021,13 +1031,13 @@
       chkSentBtn.onclick = function() {
         var rawSent = ta.value.trim();
         if (!rawSent) {
-          fb2.textContent = "⚠️ Напишите ваше предложение на английском.";
+          fb2.textContent = "⚠️ Сначала напишите предложение.";
           fb2.className = "status-msg status-err";
           return;
         }
         var res = checkGrammarA1A2(rawSent, currentQuizCard);
         fb2.textContent = res.msg;
-        fb2.className = "status-msg " + (res.ok ? "status-ok" : "status-err");
+        fb2.className = res.ok ? "status-msg status-ok" : "status-msg status-err";
         if (res.ok) speakEn(rawSent);
       };
       cardDiv.appendChild(chkSentBtn);
@@ -1062,11 +1072,6 @@
   document.getElementById("btnPresetBottom").onclick = function() {
     document.getElementById("cropTopRange").value = "60";
     document.getElementById("cropBottomRange").value = "96";
-    updateCropOverlay();
-  };
-  document.getElementById("btnPresetTextLine").onclick = function() {
-    document.getElementById("cropTopRange").value = "80";
-    document.getElementById("cropBottomRange").value = "95";
     updateCropOverlay();
   };
   document.getElementById("btnPresetMid").onclick = function() {
