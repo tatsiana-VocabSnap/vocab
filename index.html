@@ -78,7 +78,7 @@
 <div class="header">
   <div class="header-left">
     <button type="button" id="btnTopHome" class="home-top-btn hidden" onclick="vsTab('scan')">⬅ На главную</button>
-    <h1 onclick="vsTab('scan')">📸 VocabSnap v22</h1>
+    <h1 onclick="vsTab('scan')">📸 VocabSnap v23</h1>
   </div>
   <span class="badge" id="statusBadge">Загрузка...</span>
 </div>
@@ -87,14 +87,14 @@
 
   <div id="sec-scan" class="section active">
     <div class="card">
-      <div class="card-title">1. Режим распознавания (Английский язык)</div>
-      <label>Способ обработки фото и слов:</label>
+      <div class="card-title">1. Режим обработки (Английский язык)</div>
+      <label>Откуда брать перевод, значения и примеры:</label>
       <select id="providerSelect" onchange="vsToggleKey()">
-        <option value="github">GitHub Models ИИ (быстро: все значения + примеры)</option>
-        <option value="ocr_free">Без ключа (Резервный сканер + Словарь)</option>
+        <option value="smart_free">Без ключа (Авто-словарь: все значения + примеры)</option>
+        <option value="github">GitHub Models ИИ (актуальный сервер models.github.ai)</option>
       </select>
 
-      <div id="keyBlock">
+      <div id="keyBlock" class="hidden">
         <label>Токен GitHub (github_pat_...):</label>
         <div style="display:flex; gap:8px;">
           <input type="password" id="apiKeyInput" placeholder="github_pat_...">
@@ -164,7 +164,7 @@
 
   <div id="sec-cards" class="section">
     <div class="card">
-      <div class="top-nav-row">
+      <div class="top-nav-row" style="margin-bottom:0;">
         <button type="button" class="btn btn-primary btn-sm" onclick="vsTab('scan')">⬅ На главную</button>
         <span style="font-weight:700;">Мои карточки (<span id="cardsCount">0</span>)</span>
         <button type="button" class="btn btn-danger btn-sm" onclick="vsClearCards()">🗑 Очистить</button>
@@ -235,7 +235,7 @@ function vsStatus(id, text, cls) {
 
 function vsSaveCards() {
   try {
-    localStorage.setItem("vocabsnap_cards_v22", JSON.stringify(vsCards));
+    localStorage.setItem("vocabsnap_cards_v23", JSON.stringify(vsCards));
   } catch (e) {}
   var cnt = byId("cardsCount");
   if (cnt) cnt.textContent = vsCards.length;
@@ -244,17 +244,17 @@ function vsSaveCards() {
 function vsToggleKey() {
   var p = byId("providerSelect").value;
   try {
-    localStorage.setItem("vocabsnap_prov_v22", p);
+    localStorage.setItem("vocabsnap_prov_v23", p);
   } catch (e) {}
   var kb = byId("keyBlock");
-  if (p === "ocr_free") kb.classList.add("hidden");
+  if (p === "smart_free") kb.classList.add("hidden");
   else kb.classList.remove("hidden");
 }
 
 function vsSaveKey() {
   var val = byId("apiKeyInput").value.trim();
   try {
-    localStorage.setItem("vocabsnap_key_v22", val);
+    localStorage.setItem("vocabsnap_key_v23", val);
   } catch (e) {}
   vsStatus("keySavedMsg", "✅ Токен сохранён!", "status-ok");
 }
@@ -339,7 +339,7 @@ function vsReadViaReader(file) {
       }, 100);
     };
     img.onerror = function() {
-      vsStatus("scanStatus", "❌ Формат фото не поддерживается (HEIC/RAW). Сделайте скриншот фото и выберите его.", "status-err");
+      vsStatus("scanStatus", "❌ Формат фото не поддерживается. Сделайте скриншот фото и выберите его.", "status-err");
     };
     img.src = ev.target.result;
   };
@@ -448,7 +448,7 @@ function vsGetCroppedBase64() {
   var sy = Math.round(vsImgObj.height * tVal);
   var sh = Math.max(20, Math.round(vsImgObj.height * (bVal - tVal)));
   var sw = vsImgObj.width;
-  var maxW = 1200;
+  var maxW = 1100;
   var scale = sw > maxW ? (maxW / sw) : 1;
   var cw = Math.round(sw * scale);
   var ch = Math.round(sh * scale);
@@ -457,7 +457,7 @@ function vsGetCroppedBase64() {
   canvas.height = ch;
   var ctx = canvas.getContext("2d");
   ctx.drawImage(vsImgObj, 0, sy, sw, sh, 0, 0, cw, ch);
-  return canvas.toDataURL("image/jpeg", 0.85);
+  return canvas.toDataURL("image/jpeg", 0.82);
 }
 
 function vsProcessPhoto() {
@@ -471,7 +471,7 @@ function vsProcessPhoto() {
   if (provider === "github" && key) {
     vsRunGitHubImage(cropped, key);
   } else if (provider === "github" && !key) {
-    vsStatus("scanStatus", "⚠️ Вставьте токен GitHub выше или выберите «Без ключа».", "status-err");
+    vsStatus("scanStatus", "⚠️ Вставьте токен GitHub выше или выберите режим «Без ключа».", "status-err");
   } else {
     vsRunOcr(cropped);
   }
@@ -579,7 +579,7 @@ function vsFetchTimeout(url, opts, ms) {
     var timer = setTimeout(function() {
       if (!done) {
         done = true;
-        reject(new Error("Сервер не ответил за " + Math.round(ms / 1000) + " сек"));
+        reject(new Error("Таймаут (" + Math.round(ms / 1000) + " сек)"));
       }
     }, ms);
     fetch(url, opts).then(function(res) {
@@ -599,7 +599,7 @@ function vsFetchTimeout(url, opts, ms) {
 }
 
 function vsRunOcr(base64Img) {
-  vsStatus("scanStatus", "🔍 Читаем текст резервным сканером (до 10 сек)...", "status-info");
+  vsStatus("scanStatus", "🔍 Читаем английские слова и выражения (5–8 сек)...", "status-info");
   var fd = new FormData();
   fd.append("base64Image", base64Img);
   fd.append("language", "eng");
@@ -610,7 +610,7 @@ function vsRunOcr(base64Img) {
     method: "POST",
     headers: { "apikey": "helloworld" },
     body: fd
-  }, 10000)
+  }, 12000)
   .then(function(r) { return r.json(); })
   .then(function(data) {
     if (!data || !data.ParsedResults || !data.ParsedResults[0]) {
@@ -641,7 +641,7 @@ function vsRunOcr(base64Img) {
     vsStatus("scanStatus", "✅ Найдено элементов: " + unique.length + ". Нажмите «Создать карточки».", "status-ok");
   })
   .catch(function(err) {
-    vsStatus("scanStatus", "❌ Резервный сканер занят (" + err.message + "). Переключитесь сверху на «GitHub Models ИИ» с вашим токеном.", "status-err");
+    vsStatus("scanStatus", "❌ Сканер не ответил (" + err.message + "). Впишите слова ниже вручную — они загрузятся мгновенно!", "status-err");
   });
 }
 
@@ -697,9 +697,9 @@ function vsBuildCards(statusId) {
     return;
   }
 
-  vsStatus(targetStatus, "⏳ Загружаем перевод (быстрый режим без токена)...", "status-info");
+  vsStatus(targetStatus, "⏳ Загружаем перевод, значения и примеры (2–4 сек)...", "status-info");
   var promises = vsDetected.map(function(word) {
-    return vsFetchWordFallback(word);
+    return vsFetchSmartDict(word);
   });
   Promise.all(promises).then(function(newCards) {
     for (var i = 0; i < newCards.length; i++) {
@@ -713,24 +713,93 @@ function vsBuildCards(statusId) {
   });
 }
 
+function vsFetchSmartDict(word) {
+  var item = {
+    word: word,
+    phonetic: "",
+    translation: "",
+    meanings: [],
+    example: "",
+    image: ""
+  };
+  var cleanLower = word.toLowerCase().trim();
+  var gUrl = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&dt=bd&dt=md&dt=ex&q=" + encodeURIComponent(word);
+
+  var pGoogle = vsFetchTimeout(gUrl, {}, 6000).then(function(r) { return r.json(); }).then(function(d) {
+    if (d && d[0] && d[0][0] && d[0][0][0]) {
+      item.translation = String(d[0][0][0]).toLowerCase();
+    }
+    if (d && Array.isArray(d[1])) {
+      for (var i = 0; i < d[1].length; i++) {
+        var pos = d[1][i][0] || "";
+        var list = d[1][i][1] || [];
+        if (list.length > 0 && item.meanings.length < 4) {
+          var filtered = [];
+          for (var j = 0; j < list.length && filtered.length < 4; j++) {
+            var wRu = String(list[j]).toLowerCase().trim();
+            if (wRu !== cleanLower && wRu !== "скип") filtered.push(wRu);
+          }
+          if (filtered.length > 0) {
+            item.meanings.push((pos ? "(" + pos + ") " : "") + filtered.join(", "));
+          }
+        }
+      }
+    }
+    if (d && Array.isArray(d[13]) && Array.isArray(d[13][0])) {
+      for (var e = 0; e < d[13][0].length; e++) {
+        var exRaw = d[13][0][e][0] || "";
+        var exClean = exRaw.replace(/<b>/g, "").replace(/<\/b>/g, "").trim();
+        if (exClean) {
+          item.example = exClean;
+          break;
+        }
+      }
+    }
+  }).catch(function() {});
+
+  var dictUrl = (cleanLower.indexOf(" ") === -1) ? ("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(cleanLower)) : "";
+  var pDict = dictUrl ? vsFetchTimeout(dictUrl, {}, 4000).then(function(r) { return r.json(); }).then(function(arr) {
+    if (Array.isArray(arr) && arr[0]) {
+      if (arr[0].phonetic) item.phonetic = arr[0].phonetic;
+      if (!item.example && arr[0].meanings) {
+        for (var m = 0; m < arr[0].meanings.length; m++) {
+          var defs = arr[0].meanings[m].definitions || [];
+          for (var k = 0; k < defs.length; k++) {
+            if (defs[k].example) {
+              item.example = defs[k].example;
+              break;
+            }
+          }
+          if (item.example) break;
+        }
+      }
+    }
+  }).catch(function() {}) : Promise.resolve();
+
+  return Promise.all([pGoogle, pDict]).then(function() {
+    if (!item.translation) item.translation = "(нажмите ✏️ чтобы вписать перевод)";
+    return item;
+  });
+}
+
 function vsBuildCardsGitHub(wordsList, key, targetStatus) {
-  vsStatus(targetStatus, "🤖 Генерируем карточки со всеми значениями и примерами (2–4 сек)...", "status-info");
+  vsStatus(targetStatus, "🤖 GitHub ИИ (models.github.ai) создаёт карточки (2–4 сек)...", "status-info");
   var promptText = "For each English word or phrase in this list: " + JSON.stringify(wordsList) +
     ". Return ONLY a valid JSON array of objects with keys: " +
     "word (exact English word/phrase), " +
     "phonetic (IPA transcription like /skɪp/), " +
     "translation (primary clear Russian translation), " +
     "meanings (array of 3-4 distinct Russian meanings/usages, e.g. '1. прыгать через скакалку', '2. пропускать, перескакивать', '3. прогуливать'), " +
-    "example (natural English sentence using the word + short Russian translation in parentheses). No markdown, no extra text.";
+    "example (natural English sentence using the word + short Russian translation in parentheses). No markdown.";
 
-  vsFetchTimeout("https://models.inference.ai.azure.com/chat/completions", {
+  vsFetchTimeout("https://models.github.ai/inference/chat/completions", {
     method: "POST",
     headers: {
       "Authorization": "Bearer " + key,
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      model: "gpt-4o-mini",
+      model: "openai/gpt-4o-mini",
       messages: [{ role: "user", content: promptText }]
     })
   }, 15000)
@@ -754,42 +823,12 @@ function vsBuildCardsGitHub(wordsList, key, targetStatus) {
     setTimeout(function() { vsTab("cards"); }, 500);
   })
   .catch(function(err) {
-    vsStatus(targetStatus, "❌ Ошибка GitHub ИИ: " + err.message + ". Проверьте токен или выберите режим «Без ключа».", "status-err");
-  });
-}
-
-function vsFetchWordFallback(word) {
-  var item = {
-    word: word,
-    phonetic: "",
-    translation: "",
-    meanings: [],
-    example: "",
-    image: ""
-  };
-  var transUrl = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(word) + "&langpair=en|ru";
-  return vsFetchTimeout(transUrl, {}, 5000).then(function(r) { return r.json(); }).then(function(d) {
-    if (d && d.responseData && d.responseData.translatedText) {
-      item.translation = d.responseData.translatedText.toLowerCase();
-    }
-    if (d && d.matches && d.matches.length) {
-      for (var i = 0; i < d.matches.length; i++) {
-        var tr = (d.matches[i].translation || "").toLowerCase().trim();
-        if (tr && tr !== item.translation && tr !== "скип" && item.meanings.indexOf(tr) === -1 && item.meanings.length < 3) {
-          item.meanings.push(tr);
-        }
-      }
-    }
-    if (!item.translation) item.translation = "(нажмите ✏️ чтобы вписать перевод)";
-    return item;
-  }).catch(function() {
-    item.translation = "(нажмите ✏️ чтобы вписать перевод)";
-    return item;
+    vsStatus(targetStatus, "❌ Ошибка GitHub ИИ: " + err.message + ". Переключитесь сверху на «Без ключа».", "status-err");
   });
 }
 
 function vsRunGitHubImage(base64Img, key) {
-  vsStatus("scanStatus", "🤖 ИИ читает фото и составляет карточки (3–5 сек)...", "status-info");
+  vsStatus("scanStatus", "🤖 GitHub ИИ (models.github.ai) читает фото (3–5 сек)...", "status-info");
   var promptText = "Extract all English vocabulary words and multi-word expressions/phrases as complete units from this cropped textbook image. Return ONLY valid JSON array of objects with keys: " +
     "word (exact English word or phrase like 'do a handstand'), " +
     "phonetic (IPA transcription), " +
@@ -797,14 +836,14 @@ function vsRunGitHubImage(base64Img, key) {
     "meanings (array of 3-4 distinct Russian meanings/usages), " +
     "example (natural English sentence + short Russian translation in parentheses). No markdown.";
 
-  vsFetchTimeout("https://models.inference.ai.azure.com/chat/completions", {
+  vsFetchTimeout("https://models.github.ai/inference/chat/completions", {
     method: "POST",
     headers: {
       "Authorization": "Bearer " + key,
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      model: "gpt-4o-mini",
+      model: "openai/gpt-4o-mini",
       messages: [{
         role: "user",
         content: [
@@ -834,7 +873,7 @@ function vsRunGitHubImage(base64Img, key) {
     setTimeout(function() { vsTab("cards"); }, 500);
   })
   .catch(function(err) {
-    vsStatus("scanStatus", "❌ Ошибка GitHub ИИ: " + err.message + ". Проверьте токен.", "status-err");
+    vsStatus("scanStatus", "❌ Ошибка GitHub ИИ: " + err.message + ". Переключитесь сверху на «Без ключа».", "status-err");
   });
 }
 
@@ -1051,14 +1090,15 @@ function vsCheckSpell() {
 }
 
 try {
-  var sCards = localStorage.getItem("vocabsnap_cards_v22");
+  var sCards = localStorage.getItem("vocabsnap_cards_v23");
+  if (!sCards) sCards = localStorage.getItem("vocabsnap_cards_v22");
   if (sCards) vsCards = JSON.parse(sCards);
-  var sProv = localStorage.getItem("vocabsnap_prov_v22");
-  if (sProv && (sProv === "ocr_free" || sProv === "github")) {
+  var sProv = localStorage.getItem("vocabsnap_prov_v23");
+  if (sProv && (sProv === "smart_free" || sProv === "github")) {
     byId("providerSelect").value = sProv;
   }
-  var sKey = localStorage.getItem("vocabsnap_key_v22");
-  if (!sKey) sKey = localStorage.getItem("vocabsnap_key_v21");
+  var sKey = localStorage.getItem("vocabsnap_key_v23");
+  if (!sKey) sKey = localStorage.getItem("vocabsnap_key_v22");
   if (sKey) byId("apiKeyInput").value = sKey;
   vsToggleKey();
 } catch (e) {}
