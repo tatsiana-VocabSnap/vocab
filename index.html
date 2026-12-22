@@ -3,51 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>VocabSnap v33 — Английские карточки по фото</title>
+<title>VocabSnap v34</title>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: #f1f5f9; color: #0f172a; padding-bottom: 85px; }
-  .header { background: #2563eb; color: #fff; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 30; box-shadow: 0 2px 6px rgba(0,0,0,0.12); gap: 8px; }
-  .header h1 { font-size: 17px; font-weight: 700; cursor: pointer; }
-  .badge { font-size: 12px; background: #f59e0b; color: #fff; padding: 4px 9px; border-radius: 12px; font-weight: 600; white-space: nowrap; }
-  .badge.ok { background: #16a34a; }
-  .container { max-width: 680px; margin: 0 auto; padding: 12px; }
-  .card { background: #fff; border-radius: 14px; padding: 15px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+  body { background: #f1f5f9; color: #0f172a; padding-bottom: 84px; }
+  .header { background: #2563eb; color: #fff; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 30; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+  .header-left { display: flex; align-items: center; gap: 10px; }
+  .header h1 { font-size: 18px; font-weight: 700; cursor: pointer; }
+  .home-top-btn { background: rgba(255,255,255,0.2); color: #fff; border: none; padding: 5px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; display: none; }
+  .badge { font-size: 12px; padding: 4px 10px; border-radius: 12px; font-weight: 700; }
+  .badge-wait { background: #f59e0b; color: #fff; }
+  .badge-ok { background: #16a34a; color: #fff; }
+  .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
   .card-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: #0f172a; }
   label { display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 5px; margin-top: 10px; }
-  select, input[type="text"], textarea { width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 15px; background: #fff; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 12px 14px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+  input[type="text"], textarea, select { width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 15px; background: #fff; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: #2563eb; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 13px 16px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; }
   .btn:active { opacity: 0.85; }
   .btn-primary { background: #2563eb; color: #fff; }
   .btn-success { background: #16a34a; color: #fff; }
   .btn-secondary { background: #e2e8f0; color: #1e293b; }
   .btn-danger { background: #fee2e2; color: #b91c1c; }
   .btn-sm { padding: 7px 11px; font-size: 13px; width: auto; margin-top: 0; }
+  .file-box { background: #eff6ff; border: 2px dashed #60a5fa; border-radius: 12px; padding: 16px; text-align: center; margin-top: 8px; }
+  .file-box input[type="file"] { width: 100%; font-size: 14px; margin-top: 6px; }
+  .crop-wrap { position: relative; margin-top: 12px; display: none; border-radius: 10px; overflow: hidden; border: 1px solid #cbd5e1; background: #000; }
+  .crop-wrap img { width: 100%; display: block; }
+  .crop-shade-top, .crop-shade-bot { position: absolute; left: 0; right: 0; background: rgba(0,0,0,0.58); pointer-events: none; }
+  .crop-shade-top { top: 0; }
+  .crop-shade-bot { bottom: 0; }
+  .crop-band { position: absolute; left: 0; right: 0; border-top: 2px solid #22c55e; border-bottom: 2px solid #22c55e; pointer-events: none; }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .range-row { display: flex; gap: 10px; margin-top: 8px; }
+  .range-row div { flex: 1; }
+  .range-row input[type="range"] { width: 100%; }
+  #croppedPreview { max-width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 8px; display: none; background: #fff; }
   .status-msg { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14px; display: none; line-height: 1.45; }
   .status-info { background: #e0f2fe; color: #0369a1; display: block; }
   .status-err { background: #fee2e2; color: #b91c1c; display: block; }
   .status-ok { background: #dcfce7; color: #15803d; display: block; }
-  .crop-wrap { position: relative; margin-top: 10px; border-radius: 10px; overflow: hidden; border: 1.5px solid #cbd5e1; background: #0f172a; }
-  .crop-wrap img { width: 100%; display: block; }
-  .crop-shade-top, .crop-shade-bot { position: absolute; left: 0; right: 0; background: rgba(15, 23, 42, 0.62); pointer-events: none; }
-  .crop-shade-top { top: 0; }
-  .crop-shade-bot { bottom: 0; }
-  .crop-box { position: absolute; left: 0; right: 0; border-top: 2.5px solid #22c55e; border-bottom: 2.5px solid #22c55e; background: rgba(34, 197, 94, 0.08); pointer-events: none; }
-  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .slider-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; font-weight: 600; }
-  .slider-row input[type="range"] { flex: 1; }
   .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .pill { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 6px 10px; border-radius: 20px; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+  .pill { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 6px 10px; border-radius: 20px; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
   .pill button { background: none; border: none; color: #ef4444; font-weight: 700; cursor: pointer; font-size: 15px; }
   .word-item { border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #fff; }
-  .word-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .word-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
   .word-main { font-size: 20px; font-weight: 800; color: #0f172a; }
   .word-phonetic { font-size: 13px; color: #64748b; margin-left: 6px; font-weight: 400; }
-  .sense-block { margin-top: 8px; padding: 8px 10px; background: #f8fafc; border-radius: 8px; border-left: 3px solid #2563eb; }
-  .sense-pos { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; background: #dbeafe; color: #1d4ed8; padding: 2px 6px; border-radius: 5px; margin-right: 6px; }
-  .sense-tr { font-size: 15px; font-weight: 700; color: #1e293b; }
-  .sense-ex { font-size: 13.5px; color: #475569; margin-top: 4px; }
+  .sense-block { background: #f8fafc; border-left: 3px solid #2563eb; padding: 8px 10px; border-radius: 8px; margin-top: 8px; }
+  .sense-pos { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; background: #dbeafe; color: #1d4ed8; padding: 2px 6px; border-radius: 6px; margin-right: 6px; }
+  .sense-tr { font-size: 15px; font-weight: 700; color: #0f172a; }
+  .sense-ex { font-size: 13px; color: #334155; margin-top: 4px; }
   .word-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .tab-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; padding: 6px 0; z-index: 30; }
   .tab-btn { background: none; border: none; flex: 1; padding: 6px 4px; font-size: 12px; font-weight: 600; color: #64748b; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
@@ -55,898 +63,918 @@
   .tab-icon { font-size: 19px; }
   .section { display: none; }
   .section.active { display: block; }
-  .flashcard { min-height: 220px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; border: 2px solid #cbd5e1; border-radius: 16px; background: #fff; cursor: pointer; }
+  .flashcard { min-height: 230px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; border: 2px solid #cbd5e1; border-radius: 16px; background: #fff; cursor: pointer; }
   .hidden { display: none !important; }
-  .nav-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .slices-preview { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .slices-preview img { height: 38px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; }
 </style>
 </head>
 <body>
 
 <div class="header">
-  <h1 onclick="switchTab('scan')">📸 VocabSnap v33</h1>
-  <span class="badge" id="statusBadge">Загрузка...</span>
+  <div class="header-left">
+    <button type="button" class="home-top-btn" id="headerHomeBtn">&#11013; На главную</button>
+    <h1 id="headerTitle">&#128248; VocabSnap v34</h1>
+  </div>
+  <span class="badge badge-wait" id="statusBadge">Загрузка...</span>
 </div>
 
 <div class="container">
 
-  <!-- ВКЛАДКА 1: ГЛАВНАЯ / СКАНЕР -->
+  <!-- ГЛАВНАЯ / СКАНЕР -->
   <div id="sec-scan" class="section active">
     <div class="card">
-      <div class="card-title">1. Фото страницы с английскими словами</div>
-      <p style="font-size:13px;color:#475569;margin-bottom:8px;">Выберите фото из галереи или сфотографируйте страницу:</p>
-      <input type="file" id="photoInput" style="font-size:15px;width:100%;padding:8px;border:1.5px solid #93c5fd;border-radius:10px;background:#eff6ff;">
-      <button type="button" class="btn btn-secondary btn-sm" style="margin-top:8px;" id="btnRecheckFile">🔄 Проверить выбранное фото</button>
+      <div class="card-title">1. Фото страницы (Английский)</div>
+      <div class="file-box">
+        <div style="font-weight:700; color:#1d4ed8; font-size:15px;">Выберите фото из галереи или снимите камерой</div>
+        <input type="file" id="photoInput" accept="image/*">
+        <button type="button" class="btn btn-secondary btn-sm" id="forceCheckBtn" style="margin-top:8px;">&#128260; Подгрузить выбранное фото</button>
+      </div>
 
-      <div id="cropSection" class="hidden">
-        <div class="crop-wrap" id="cropWrap">
-          <img id="previewImg" alt="Фото">
-          <div class="crop-shade-top" id="shadeTop"></div>
-          <div class="crop-box" id="cropBox"></div>
-          <div class="crop-shade-bot" id="shadeBot"></div>
-        </div>
+      <div class="crop-wrap" id="cropWrap">
+        <img id="previewImg" alt="">
+        <div class="crop-shade-top" id="shadeTop"></div>
+        <div class="crop-band" id="cropBand"></div>
+        <div class="crop-shade-bot" id="shadeBot"></div>
+      </div>
+
+      <div id="cropControls" class="hidden">
+        <div style="font-size:12px; color:#475569; margin-top:8px;">Выделите зелёной рамкой только строчку букв (без картинок сверху):</div>
         <div class="preset-row">
-          <button type="button" class="btn btn-secondary btn-sm" onclick="setCrop(78, 97)">🔤 Только подписи внизу</button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="setCrop(35, 65)">⬌ Середина</button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="setCrop(0, 100)">🖼 Весь кадр</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="presetBottom">&#128292; Подписи внизу</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="presetMid">&#11020; Середина</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="presetFull">&#128444; Весь кадр</button>
         </div>
-        <div class="slider-row"><span>Верх:</span><input type="range" id="rangeTop" min="0" max="90" value="78" oninput="updateCropUI()"><span id="valTop">78%</span></div>
-        <div class="slider-row"><span>Низ:</span><input type="range" id="rangeBot" min="10" max="100" value="97" oninput="updateCropUI()"><span id="valBot">97%</span></div>
-        <p style="font-size:12px;color:#64748b;margin-top:6px;">Совет: выделите зелёной рамкой только строчки с буквами (без рисунков сверху) — приложение само нарежет полоску на отдельные слова.</p>
+        <div class="range-row">
+          <div><label>Верх: <span id="topVal">80</span>%</label><input type="range" id="rangeTop" min="0" max="90" value="80"></div>
+          <div><label>Низ: <span id="botVal">96</span>%</label><input type="range" id="rangeBot" min="10" max="100" value="96"></div>
+        </div>
+        <img id="croppedPreview" alt="">
       </div>
 
       <div id="scanStatus" class="status-msg"></div>
-      <div id="slicesBox" class="slices-preview"></div>
+      <button type="button" class="btn btn-primary" id="recognizeBtn">&#10024; Распознать слова и выражения</button>
 
-      <button type="button" class="btn btn-primary" id="btnScanPhoto">✨ Распознать слова и фразы с фото</button>
-
-      <div id="detectedWordsBox" class="hidden" style="margin-top:14px;border-top:1px solid #e2e8f0;padding-top:12px;">
-        <label>Распознанные слова/фразы (нажмите ✕ чтобы удалить лишнее):</label>
+      <div id="detectedBox" class="hidden" style="margin-top:14px;">
+        <label>Распознанные слова и выражения (нажмите &#10005; чтобы убрать лишнее):</label>
         <div id="detectedPills" class="pill-list"></div>
-        <div style="display:flex;gap:6px;margin-top:8px;">
-          <input type="text" id="addMoreInput" placeholder="Добавить слово или фразу...">
-          <button type="button" class="btn btn-secondary btn-sm" id="btnAddPill">➕</button>
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <input type="text" id="addPhraseInput" placeholder="Добавить или поправить фразу...">
+          <button type="button" class="btn btn-secondary btn-sm" id="addPhraseBtn">&#10133;</button>
         </div>
-        <button type="button" class="btn btn-success" id="btnBuildCards">📥 Создать карточки со значениями</button>
+        <button type="button" class="btn btn-success" id="createFromDetectedBtn">&#128229; Создать карточки</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">2. Ввести слова или выражения вручную</div>
-      <textarea id="manualWordsInput" rows="3" placeholder="Например: skip, rollerblade, fly, do a handstand, walk, run, carry"></textarea>
+      <div class="card-title">2. Создать карточки из текста</div>
+      <label>Введите английские слова или выражения (через запятую или с новой строки):</label>
+      <textarea id="manualInput" rows="3" placeholder="например: skip, rollerblade, do a handstand, walk"></textarea>
       <div id="manualStatus" class="status-msg"></div>
-      <button type="button" class="btn btn-secondary" id="btnManualCreate">➕ Создать карточки из текста</button>
+      <button type="button" class="btn btn-primary" id="createManualBtn">&#10133; Создать карточки из текста</button>
     </div>
   </div>
 
-  <!-- ВКЛАДКА 2: КАРТОЧКИ -->
+  <!-- КАРТОЧКИ -->
   <div id="sec-cards" class="section">
-    <div class="nav-top">
-      <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('scan')">⬅ На главную</button>
-      <span style="font-weight:700;font-size:15px;">Карточки (<span id="cardsCount">0</span>)</span>
-      <button type="button" class="btn btn-danger btn-sm" onclick="clearAllCards()">🗑 Очистить</button>
+    <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <button type="button" class="btn btn-secondary btn-sm" id="cardsBackBtn">&#11013; На главную</button>
+      <span style="font-weight:700;">Карточки (<span id="cardsCount">0</span>)</span>
+      <button type="button" class="btn btn-danger btn-sm" id="clearCardsBtn">&#128465;</button>
     </div>
     <div id="cardsList"></div>
-    <button type="button" class="btn btn-primary" onclick="switchTab('scan')">➕ Добавить новые слова (на главную)</button>
+    <button type="button" class="btn btn-primary" id="cardsAddMoreBtn">&#10133; Добавить новые слова (на главную)</button>
   </div>
 
-  <!-- ВКЛАДКА 3: УЧИТЬ -->
+  <!-- УЧИТЬ -->
   <div id="sec-study" class="section">
-    <div class="nav-top">
-      <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('scan')">⬅ На главную</button>
-      <span style="font-weight:700;font-size:15px;">Режим запоминания</span>
-      <span style="width:60px;"></span>
+    <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+      <button type="button" class="btn btn-secondary btn-sm" id="studyBackBtn">&#11013; На главную</button>
+      <span style="font-weight:700;">Режим запоминания</span>
     </div>
-    <div id="studyContainer"></div>
+    <div id="studyBox"></div>
   </div>
 
-  <!-- ВКЛАДКА 4: ЗАДАНИЯ -->
+  <!-- ЗАДАНИЯ -->
   <div id="sec-quiz" class="section">
-    <div class="nav-top">
-      <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('scan')">⬅ На главную</button>
-      <span style="font-weight:700;font-size:15px;">Практика и задания</span>
-      <span style="width:60px;"></span>
-    </div>
     <div class="card">
-      <label style="margin-top:0;">Выберите тип задания:</label>
-      <select id="quizType" onchange="startQuiz()">
-        <option value="write_word">1. Написать слово/выражение по-английски</option>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <button type="button" class="btn btn-secondary btn-sm" id="quizBackBtn">&#11013; На главную</button>
+        <span style="font-weight:700;">Задания (A1–A2)</span>
+      </div>
+      <label>Выберите тип задания:</label>
+      <select id="quizMode">
+        <option value="write_word">1. Написать слово/фразу по-английски</option>
         <option value="make_sentence">2. Составить предложение уровня A1–A2</option>
       </select>
     </div>
-    <div id="quizContainer"></div>
+    <div id="quizBox"></div>
   </div>
 
 </div>
 
 <div class="tab-bar">
-  <button type="button" class="tab-btn active" id="tab-scan" onclick="switchTab('scan')"><span class="tab-icon">🏠</span>Главная</button>
-  <button type="button" class="tab-btn" id="tab-cards" onclick="switchTab('cards')"><span class="tab-icon">🗂</span>Карточки</button>
-  <button type="button" class="tab-btn" id="tab-study" onclick="switchTab('study')"><span class="tab-icon">🧠</span>Учить</button>
-  <button type="button" class="tab-btn" id="tab-quiz" onclick="switchTab('quiz')"><span class="tab-icon">✍️</span>Задания</button>
+  <button type="button" class="tab-btn active" id="tab-scan"><span class="tab-icon">&#127968;</span>Главная</button>
+  <button type="button" class="tab-btn" id="tab-cards"><span class="tab-icon">&#128450;</span>Карточки</button>
+  <button type="button" class="tab-btn" id="tab-study"><span class="tab-icon">&#129504;</span>Учить</button>
+  <button type="button" class="tab-btn" id="tab-quiz"><span class="tab-icon">&#9997;</span>Задания</button>
 </div>
 
 <script>
-var cards = [];
-var detectedWords = [];
-var loadedImgObj = null;
-var cropTopPct = 78;
-var cropBotPct = 97;
-var studyIndex = 0;
-var studyFlipped = false;
-var currentQuizCard = null;
+(function() {
+  var badge = document.getElementById("statusBadge");
+  var cards = [];
+  var detectedList = [];
+  var loadedImg = null;
+  var studyIdx = 0;
+  var studyFlipped = false;
+  var currentQuizCard = null;
 
-var builtinLexicon = {
-  "skip": {
-    phonetic: "/skɪp/",
-    senses: [
-      { pos: "глагол", tr: "прыгать через скакалку", ex: "Children like to skip in the yard. — Дети любят прыгать через скакалку во дворе." },
-      { pos: "глагол", tr: "пропускать, перескакивать", ex: "Let's skip this easy page. — Давай пропустим эту лёгкую страницу." },
-      { pos: "сущ.", tr: "прыжок, подскок", ex: "She walked with a happy skip. — Она шла весёлым шагом вприпрыжку." },
-      { pos: "сущ.", tr: "пропуск (в записи, тексте)", ex: "There is a skip in the song. — В песне есть пропуск." }
-    ]
-  },
-  "rollerblade": {
-    phonetic: "/ˈrəʊləbleɪd/",
-    senses: [
-      { pos: "глагол", tr: "кататься на роликовых коньках", ex: "I can rollerblade in the park. — Я умею кататься на роликах в парке." },
-      { pos: "сущ.", tr: "роликовый конёк", ex: "He has new black rollerblades. — У него новые чёрные ролики." }
-    ]
-  },
-  "fly": {
-    phonetic: "/flaɪ/",
-    senses: [
-      { pos: "глагол", tr: "летать, лететь", ex: "Birds fly high in the sky. — Птицы летают высоко в небе." },
-      { pos: "глагол", tr: "запускать (воздушного змея)", ex: "We fly a kite on windy days. — Мы запускаем змея в ветреные дни." },
-      { pos: "сущ.", tr: "муха", ex: "A small fly is on the window. — Маленькая муха сидит на окне." }
-    ]
-  },
-  "do a handstand": {
-    phonetic: "/duː ə ˈhændstænd/",
-    senses: [
-      { pos: "выражение", tr: "делать стойку на руках", ex: "Tom can do a handstand very well. — Том умеет очень хорошо делать стойку на руках." }
-    ]
-  },
-  "walk": {
-    phonetic: "/wɔːk/",
-    senses: [
-      { pos: "глагол", tr: "ходить пешком, гулять", ex: "I walk to school every morning. — Я хожу в школу пешком каждое утро." },
-      { pos: "сущ.", tr: "прогулка пешком", ex: "We go for a walk in the evening. — Мы ходим на прогулку вечером." }
-    ]
-  },
-  "run": {
-    phonetic: "/rʌn/",
-    senses: [
-      { pos: "глагол", tr: "бегать, бежать", ex: "Dogs can run very fast. — Собаки умеют бегать очень быстро." },
-      { pos: "глагол", tr: "управлять, вести (дело)", ex: "They run a small shop. — Они держат небольшой магазин." },
-      { pos: "сущ.", tr: "пробежка, бег", ex: "He goes for a run before breakfast. — Он ходит на пробежку перед завтраком." }
-    ]
-  },
-  "carry": {
-    phonetic: "/ˈkæri/",
-    senses: [
-      { pos: "глагол", tr: "нести, носить (в руках)", ex: "Can you carry this heavy box? — Ты можешь донести эту тяжёлую коробку?" },
-      { pos: "глагол", tr: "иметь при себе, носить с собой", ex: "I always carry my phone in my bag. — Я всегда ношу телефон в сумке." }
-    ]
+  var builtinLexicon = {
+    "skip": {
+      phonetic: "/skɪp/",
+      senses: [
+        { pos: "глагол", tr: "прыгать через скакалку", ex: "Girls like to skip in the yard." },
+        { pos: "глагол", tr: "пропускать, перескакивать", ex: "Do not skip breakfast in the morning." },
+        { pos: "сущ.", tr: "прыжок, подскок", ex: "She walks down the street with a happy skip." },
+        { pos: "сущ.", tr: "пропуск (в записи, тексте)", ex: "There is a short skip in the song." }
+      ]
+    },
+    "rollerblade": {
+      phonetic: "/ˈrəʊləbleɪd/",
+      senses: [
+        { pos: "глагол", tr: "кататься на роликовых коньках", ex: "I can rollerblade in the park." },
+        { pos: "сущ.", tr: "роликовый конёк", ex: "He has new rollerblades for summer." }
+      ]
+    },
+    "fly": {
+      phonetic: "/flaɪ/",
+      senses: [
+        { pos: "глагол", tr: "летать", ex: "A bird can fly high in the sky." },
+        { pos: "глагол", tr: "лететь на самолёте", ex: "We fly to London every summer." },
+        { pos: "сущ.", tr: "муха", ex: "There is a small fly on the window." }
+      ]
+    },
+    "do a handstand": {
+      phonetic: "/duː ə ˈhændstænd/",
+      senses: [
+        { pos: "выражение", tr: "делать стойку на руках", ex: "Tom can do a handstand on the grass." }
+      ]
+    },
+    "walk": {
+      phonetic: "/wɔːk/",
+      senses: [
+        { pos: "глагол", tr: "идти пешком, гулять", ex: "We walk to school every day." },
+        { pos: "сущ.", tr: "прогулка пешком", ex: "Let us go for a walk in the park." }
+      ]
+    },
+    "run": {
+      phonetic: "/rʌn/",
+      senses: [
+        { pos: "глагол", tr: "бегать, бежать", ex: "Dogs can run very fast." },
+        { pos: "глагол", tr: "управлять, вести (дело)", ex: "My aunt runs a small shop." },
+        { pos: "сущ.", tr: "пробежка, бег", ex: "He goes for a short run every morning." }
+      ]
+    },
+    "carry": {
+      phonetic: "/ˈkæri/",
+      senses: [
+        { pos: "глагол", tr: "нести, носить", ex: "Please help me carry this heavy box." },
+        { pos: "глагол", tr: "иметь при себе", ex: "I always carry a bottle of water." }
+      ]
+    }
+  };
+
+  try {
+    var rawSaved = localStorage.getItem("vocabsnap_cards_v34");
+    if (rawSaved) cards = JSON.parse(rawSaved);
+  } catch (e) {}
+
+  function saveCards() {
+    try { localStorage.setItem("vocabsnap_cards_v34", JSON.stringify(cards)); } catch (e) {}
+    document.getElementById("cardsCount").textContent = cards.length;
   }
-};
 
-try {
-  var saved = localStorage.getItem("vocabsnap_cards_v33");
-  if (saved) cards = JSON.parse(saved);
-} catch (e) {}
-
-function saveCards() {
-  try { localStorage.setItem("vocabsnap_cards_v33", JSON.stringify(cards)); } catch (e) {}
-  document.getElementById("cardsCount").textContent = cards.length;
-}
-
-function showStatus(id, text, cls) {
-  var el = document.getElementById(id);
-  el.textContent = text;
-  el.className = "status-msg " + cls;
-}
-
-function switchTab(name) {
-  var tabs = ["scan", "cards", "study", "quiz"];
-  for (var i = 0; i < tabs.length; i++) {
-    document.getElementById("sec-" + tabs[i]).classList.remove("active");
-    document.getElementById("tab-" + tabs[i]).classList.remove("active");
+  function showMsg(id, txt, cls) {
+    var el = document.getElementById(id);
+    el.textContent = txt;
+    el.className = "status-msg " + cls;
   }
-  document.getElementById("sec-" + name).classList.add("active");
-  document.getElementById("tab-" + name).classList.add("active");
-  if (name === "cards") renderCards();
-  if (name === "study") renderStudy();
-  if (name === "quiz") startQuiz();
-}
 
-function setCrop(t, b) {
-  cropTopPct = t;
-  cropBotPct = b;
-  document.getElementById("rangeTop").value = t;
-  document.getElementById("rangeBot").value = b;
-  updateCropUI();
-}
-
-function updateCropUI() {
-  var t = parseInt(document.getElementById("rangeTop").value, 10);
-  var b = parseInt(document.getElementById("rangeBot").value, 10);
-  if (b <= t + 4) b = Math.min(100, t + 5);
-  cropTopPct = t;
-  cropBotPct = b;
-  document.getElementById("valTop").textContent = t + "%";
-  document.getElementById("valBot").textContent = b + "%";
-  document.getElementById("shadeTop").style.height = t + "%";
-  document.getElementById("cropBox").style.top = t + "%";
-  document.getElementById("cropBox").style.height = (b - t) + "%";
-  document.getElementById("shadeBot").style.height = (100 - b) + "%";
-}
-
-function loadSelectedFile() {
-  var inp = document.getElementById("photoInput");
-  if (!inp.files || !inp.files[0]) {
-    showStatus("scanStatus", "⚠️ Файл ещё не выбран. Нажмите «Выберите файл» выше.", "status-err");
-    return;
+  function switchTab(name) {
+    var all = ["scan", "cards", "study", "quiz"];
+    for (var i = 0; i < all.length; i++) {
+      document.getElementById("sec-" + all[i]).classList.remove("active");
+      document.getElementById("tab-" + all[i]).classList.remove("active");
+    }
+    document.getElementById("sec-" + name).classList.add("active");
+    document.getElementById("tab-" + name).classList.add("active");
+    document.getElementById("headerHomeBtn").style.display = (name === "scan") ? "none" : "inline-block";
+    if (name === "cards") renderCards();
+    if (name === "study") renderStudy();
+    if (name === "quiz") renderQuiz();
   }
-  var file = inp.files[0];
-  showStatus("scanStatus", "⏳ Загружаем фото (" + Math.round(file.size / 1024) + " КБ)...", "status-info");
-  var reader = new FileReader();
-  reader.onload = function(e) {
+
+  function updateCropOverlay() {
+    if (!loadedImg) return;
+    var topPct = parseInt(document.getElementById("rangeTop").value, 10);
+    var botPct = parseInt(document.getElementById("rangeBot").value, 10);
+    if (botPct <= topPct + 4) {
+      botPct = Math.min(100, topPct + 5);
+      document.getElementById("rangeBot").value = botPct;
+    }
+    document.getElementById("topVal").textContent = topPct;
+    document.getElementById("botVal").textContent = botPct;
+    document.getElementById("shadeTop").style.height = topPct + "%";
+    document.getElementById("shadeBot").style.height = (100 - botPct) + "%";
+    document.getElementById("cropBand").style.top = topPct + "%";
+    document.getElementById("cropBand").style.height = (botPct - topPct) + "%";
+  }
+
+  function handleSelectedFile(file) {
+    if (!file) return;
+    showMsg("scanStatus", "Загружаем фото...", "status-info");
+    var url = URL.createObjectURL(file);
     var img = new Image();
     img.onload = function() {
-      loadedImgObj = img;
+      loadedImg = img;
       var prev = document.getElementById("previewImg");
-      prev.src = e.target.result;
-      document.getElementById("cropSection").classList.remove("hidden");
-      updateCropUI();
-      showStatus("scanStatus", "✅ Фото загружено! Выделите зелёной рамкой полоску со словами и нажмите «Распознать».", "status-ok");
+      prev.src = url;
+      document.getElementById("cropWrap").style.display = "block";
+      document.getElementById("cropControls").classList.remove("hidden");
+      document.getElementById("rangeTop").value = 80;
+      document.getElementById("rangeBot").value = 96;
+      updateCropOverlay();
+      showMsg("scanStatus", "Фото загружено! Проверьте, что зелёная рамка закрывает только строчку слов, и нажмите «Распознать».", "status-ok");
     };
     img.onerror = function() {
-      showStatus("scanStatus", "❌ Формат фото не поддерживается браузером. Сделайте скриншот экрана с этим фото и выберите скриншот.", "status-err");
+      showMsg("scanStatus", "Не удалось открыть фото. Попробуйте другой снимок.", "status-err");
     };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function sliceBandIntoColumns(bandCanvas) {
-  var w = bandCanvas.width;
-  var h = bandCanvas.height;
-  var ctx = bandCanvas.getContext("2d");
-  var imgData = ctx.getImageData(0, 0, w, h).data;
-
-  var colDark = new Array(w);
-  for (var x = 0; x < w; x++) {
-    var darkCount = 0;
-    for (var y = 0; y < h; y++) {
-      var idx = (y * w + x) * 4;
-      var lum = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
-      if (lum < 145) darkCount++;
-    }
-    colDark[x] = darkCount;
+    img.src = url;
   }
 
-  var minGap = Math.max(12, Math.round(h * 0.28));
-  var segments = [];
-  var inWord = false;
-  var startX = 0;
-  var gapCount = 0;
+  function getCroppedBandCanvas() {
+    var topPct = parseInt(document.getElementById("rangeTop").value, 10) / 100;
+    var botPct = parseInt(document.getElementById("rangeBot").value, 10) / 100;
+    var sy = Math.floor(loadedImg.naturalHeight * topPct);
+    var sh = Math.max(12, Math.floor(loadedImg.naturalHeight * (botPct - topPct)));
+    var sw = loadedImg.naturalWidth;
+    var c = document.createElement("canvas");
+    c.width = sw;
+    c.height = sh;
+    var ctx = c.getContext("2d");
+    ctx.drawImage(loadedImg, 0, sy, sw, sh, 0, 0, sw, sh);
+    return c;
+  }
 
-  for (var x = 0; x < w; x++) {
-    if (colDark[x] >= 2) {
-      if (!inWord) {
-        inWord = true;
-        startX = x;
+  function sliceBandIntoColumns(bandCanvas) {
+    var w = bandCanvas.width;
+    var h = bandCanvas.height;
+    var ctx = bandCanvas.getContext("2d");
+    var imgData = ctx.getImageData(0, 0, w, h).data;
+
+    var colDark = new Array(w);
+    for (var x = 0; x < w; x++) {
+      var darkCount = 0;
+      for (var y = 0; y < h; y++) {
+        var idx = (y * w + x) * 4;
+        var lum = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
+        if (lum < 145) darkCount++;
       }
-      gapCount = 0;
-    } else {
-      if (inWord) {
-        gapCount++;
-        if (gapCount >= minGap) {
-          var endX = x - gapCount;
-          if (endX - startX >= 8) {
-            segments.push({ x1: Math.max(0, startX - 6), x2: Math.min(w, endX + 6) });
+      colDark[x] = darkCount;
+    }
+
+    var minGap = Math.max(12, Math.round(h * 0.28));
+    var segments = [];
+    var inSeg = false;
+    var segStart = 0;
+    var gapRun = 0;
+
+    for (var x = 0; x < w; x++) {
+      var hasInk = colDark[x] >= 2;
+      if (hasInk) {
+        if (!inSeg) {
+          inSeg = true;
+          segStart = x;
+        }
+        gapRun = 0;
+      } else if (inSeg) {
+        gapRun++;
+        if (gapRun >= minGap) {
+          var segEnd = x - gapRun;
+          if (segEnd - segStart >= 12) {
+            segments.push({ x1: Math.max(0, segStart - 8), x2: Math.min(w, segEnd + 8) });
           }
-          inWord = false;
-          gapCount = 0;
+          inSeg = false;
+          gapRun = 0;
         }
       }
     }
-  }
-  if (inWord && (w - startX >= 8)) {
-    segments.push({ x1: Math.max(0, startX - 6), x2: w });
-  }
+    if (inSeg && w - segStart >= 12) {
+      segments.push({ x1: Math.max(0, segStart - 8), x2: w });
+    }
 
-  if (segments.length <= 1) {
-    segments = [{ x1: 0, x2: w }];
-  }
+    if (segments.length < 2) {
+      return [bandCanvas];
+    }
 
-  var result = [];
-  var scale = 2.5;
-  var pad = 28;
-  for (var i = 0; i < segments.length; i++) {
-    var sw = segments[i].x2 - segments[i].x1;
-    var c = document.createElement("canvas");
-    c.width = Math.round(sw * scale) + pad * 2;
-    c.height = Math.round(h * scale) + pad * 2;
-    var cctx = c.getContext("2d");
-    cctx.fillStyle = "#ffffff";
-    cctx.fillRect(0, 0, c.width, c.height);
-    cctx.drawImage(bandCanvas, segments[i].x1, 0, sw, h, pad, pad, Math.round(sw * scale), Math.round(h * scale));
-    result.push(c);
-  }
-  return result;
-}
-
-function cleanRecognizedText(raw) {
-  var txt = (raw || "").toLowerCase().replace(/[^a-z\s-]/g, " ").replace(/\s+/g, " ").trim();
-  if (!txt) return "";
-  txt = txt.replace(/^doa\s+/, "do a ").replace(/^do\s+a\s+handst\w*/, "do a handstand");
-  if (txt === "skil" || txt === "kip" || txt === "skp") txt = "skip";
-  if (txt === "fy" || txt === "flv") txt = "fly";
-  if (txt === "wlk" || txt === "waik") txt = "walk";
-  if (txt === "rn" || txt === "rum") txt = "run";
-  if (txt === "cary" || txt === "camy") txt = "carry";
-  if (txt.indexOf("roller") !== -1) txt = "rollerblade";
-  if (txt.length < 2) return "";
-  return txt;
-}
-
-function runPhotoOCR() {
-  if (!loadedImgObj) {
-    showStatus("scanStatus", "⚠️ Сначала выберите фото выше.", "status-err");
-    return;
-  }
-  if (typeof Tesseract === "undefined") {
-    showStatus("scanStatus", "❌ Модуль сканера не загрузился. Проверьте интернет и обновите страницу.", "status-err");
-    return;
+    var out = [];
+    for (var i = 0; i < segments.length; i++) {
+      var seg = segments[i];
+      var cw = seg.x2 - seg.x1;
+      var scale = 2.4;
+      var pad = 28;
+      var sc = document.createElement("canvas");
+      sc.width = Math.round(cw * scale) + pad * 2;
+      sc.height = Math.round(h * scale) + pad * 2;
+      var sctx = sc.getContext("2d");
+      sctx.fillStyle = "#ffffff";
+      sctx.fillRect(0, 0, sc.width, sc.height);
+      sctx.drawImage(bandCanvas, seg.x1, 0, cw, h, pad, pad, Math.round(cw * scale), Math.round(h * scale));
+      out.push(sc);
+    }
+    return out;
   }
 
-  var natW = loadedImgObj.naturalWidth || loadedImgObj.width;
-  var natH = loadedImgObj.naturalHeight || loadedImgObj.height;
-  var sy = Math.round(natH * (cropTopPct / 100));
-  var sh = Math.max(20, Math.round(natH * ((cropBotPct - cropTopPct) / 100)));
-
-  var targetW = Math.min(1400, natW);
-  var ratio = targetW / natW;
-  var bandCanvas = document.createElement("canvas");
-  bandCanvas.width = targetW;
-  bandCanvas.height = Math.max(24, Math.round(sh * ratio));
-  bandCanvas.getContext("2d").drawImage(loadedImgObj, 0, sy, natW, sh, 0, 0, bandCanvas.width, bandCanvas.height);
-
-  var colCanvases = sliceBandIntoColumns(bandCanvas);
-  var slicesBox = document.getElementById("slicesBox");
-  slicesBox.innerHTML = "";
-  for (var s = 0; s < colCanvases.length; s++) {
-    var im = document.createElement("img");
-    im.src = colCanvases[s].toDataURL("image/png");
-    slicesBox.appendChild(im);
+  function cleanRecognizedChunk(raw) {
+    var lines = raw.split(String.fromCharCode(10));
+    var words = [];
+    for (var i = 0; i < lines.length; i++) {
+      var parts = lines[i].trim().split(" ");
+      for (var j = 0; j < parts.length; j++) {
+        var clean = parts[j].replace(/[^a-zA-Z-]/g, "").toLowerCase();
+        if (clean.length >= 2 || clean === "a" || clean === "i") {
+          words.push(clean);
+        }
+      }
+    }
+    var phrase = words.join(" ").trim();
+    if (phrase === "doa handstand" || phrase === "do a handstand") return "do a handstand";
+    if (phrase === "skil" || phrase === "kip") return "skip";
+    if (phrase === "fy") return "fly";
+    if (phrase.length < 2) return "";
+    return phrase;
   }
 
-  showStatus("scanStatus", "🔍 Полоска нарезана на " + colCanvases.length + " фрагм. Читаем каждое слово...", "status-info");
+  function runRecognition() {
+    if (!loadedImg) {
+      showMsg("scanStatus", "Сначала выберите фото из галереи или камеры.", "status-err");
+      return;
+    }
+    if (typeof Tesseract === "undefined") {
+      showMsg("scanStatus", "Модуль распознавания ещё загружается. Подождите 3 секунды или введите слова ниже вручную.", "status-err");
+      return;
+    }
+    showMsg("scanStatus", "Нарезаем полоску на отдельные слова и читаем...", "status-info");
+    var band = getCroppedBandCanvas();
+    var cPrev = document.getElementById("croppedPreview");
+    cPrev.src = band.toDataURL("image/png");
+    cPrev.style.display = "block";
 
-  Tesseract.createWorker("eng").then(function(worker) {
-    return worker.setParameters({ tessedit_pageseg_mode: "6" }).then(function() {
-      var found = [];
-      var idx = 0;
-      function nextSlice() {
-        if (idx >= colCanvases.length) {
-          worker.terminate();
-          finishOCR(found);
+    var slices = sliceBandIntoColumns(band);
+    var found = [];
+    var seen = {};
+    var idx = 0;
+
+    function nextSlice() {
+      if (idx >= slices.length) {
+        if (found.length === 0) {
+          showMsg("scanStatus", "Слова не распознались. Подвиньте зелёную рамку так, чтобы в ней были только буквы, или впишите слова ниже.", "status-err");
           return;
         }
-        showStatus("scanStatus", "🔍 Читаем фрагмент " + (idx + 1) + " из " + colCanvases.length + "...", "status-info");
-        worker.recognize(colCanvases[idx]).then(function(res) {
-          var cleaned = cleanRecognizedText(res.data.text);
-          if (cleaned && found.indexOf(cleaned) === -1) {
-            found.push(cleaned);
-          }
-          idx++;
-          nextSlice();
-        }).catch(function() {
-          idx++;
-          nextSlice();
-        });
+        detectedList = found;
+        renderDetectedPills();
+        showMsg("scanStatus", "Готово! Распознано: " + found.length + ". Уберите лишнее и нажмите «Создать карточки».", "status-ok");
+        return;
       }
-      nextSlice();
-    });
-  }).catch(function(err) {
-    showStatus("scanStatus", "❌ Ошибка сканера: " + err.message, "status-err");
-  });
-}
-
-function finishOCR(found) {
-  if (found.length === 0) {
-    showStatus("scanStatus", "⚠️ Слова не распознались. Подвиньте зелёную рамку ближе к строчке с буквами.", "status-err");
-    return;
-  }
-  detectedWords = found;
-  renderDetectedPills();
-  showStatus("scanStatus", "✅ Распознано: " + found.length + ". Проверьте список и нажмите «Создать карточки».", "status-ok");
-}
-
-function renderDetectedPills() {
-  var box = document.getElementById("detectedWordsBox");
-  var list = document.getElementById("detectedPills");
-  box.classList.remove("hidden");
-  list.innerHTML = "";
-  for (var i = 0; i < detectedWords.length; i++) {
-    var span = document.createElement("span");
-    span.className = "pill";
-    span.innerHTML = detectedWords[i] + ' <button type="button" onclick="removeDetected(' + i + ')">✕</button>';
-    list.appendChild(span);
-  }
-}
-
-function removeDetected(idx) {
-  detectedWords.splice(idx, 1);
-  renderDetectedPills();
-}
-
-function splitManualText(raw) {
-  var out = [];
-  var cur = "";
-  for (var i = 0; i < raw.length; i++) {
-    var code = raw.charCodeAt(i);
-    var ch = raw.charAt(i);
-    if (code === 10 || code === 13 || ch === "," || ch === ";") {
-      var trimmed = cur.trim();
-      if (trimmed) out.push(trimmed);
-      cur = "";
-    } else {
-      cur += ch;
-    }
-  }
-  if (cur.trim()) out.push(cur.trim());
-  return out;
-}
-
-function translateSimple(text) {
-  var url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) + "&langpair=en|ru";
-  return fetch(url).then(function(r) { return r.json(); }).then(function(d) {
-    if (d && d.responseData && d.responseData.translatedText) {
-      return d.responseData.translatedText.toLowerCase();
-    }
-    return "";
-  }).catch(function() { return ""; });
-}
-
-function mapPosRu(pos) {
-  var p = (pos || "").toLowerCase();
-  if (p === "verb") return "глагол";
-  if (p === "noun") return "сущ.";
-  if (p === "adjective") return "прил.";
-  if (p === "adverb") return "нареч.";
-  return "слово";
-}
-
-function buildOneCard(wordRaw) {
-  var w = wordRaw.trim().toLowerCase();
-  if (builtinLexicon[w]) {
-    return Promise.resolve({
-      word: wordRaw.trim(),
-      phonetic: builtinLexicon[w].phonetic,
-      senses: builtinLexicon[w].senses.slice()
-    });
-  }
-
-  var cardObj = { word: wordRaw.trim(), phonetic: "", senses: [] };
-  var dictUrl = "https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(w);
-
-  return fetch(dictUrl).then(function(r) { return r.json(); }).then(function(arr) {
-    if (!Array.isArray(arr) || !arr[0]) throw new Error("no dict");
-    var entry = arr[0];
-    if (entry.phonetic) cardObj.phonetic = entry.phonetic;
-    var tasks = [];
-    var meanings = entry.meanings || [];
-    for (var m = 0; m < meanings.length; m++) {
-      var posRu = mapPosRu(meanings[m].partOfSpeech);
-      var defs = meanings[m].definitions || [];
-      var take = Math.min(2, defs.length);
-      for (var k = 0; k < take; k++) {
-        if (tasks.length >= 4) break;
-        (function(pRu, defObj) {
-          var enEx = defObj.example || ("We use the word "" + w + "" in a simple sentence.");
-          var t = Promise.all([translateSimple(w + " (" + pRu + ")"), translateSimple(enEx)]).then(function(res) {
-            var trWord = res[0].replace(/\(.*?\)/g, "").trim() || w;
-            var trEx = res[1] || "";
-            cardObj.senses.push({
-              pos: pRu,
-              tr: trWord,
-              ex: enEx + (trEx ? (" — " + trEx) : "")
-            });
-          });
-          tasks.push(t);
-        })(posRu, defs[k]);
-      }
-    }
-    return Promise.all(tasks).then(function() {
-      if (cardObj.senses.length === 0) throw new Error("empty");
-      return cardObj;
-    });
-  }).catch(function() {
-    var exEn = "I know the word "" + wordRaw.trim() + "".";
-    return Promise.all([translateSimple(wordRaw.trim()), translateSimple(exEn)]).then(function(res) {
-      cardObj.senses.push({
-        pos: w.indexOf(" ") !== -1 ? "выражение" : "слово",
-        tr: res[0] || "(нажмите ✏️ чтобы вписать перевод)",
-        ex: exEn + (res[1] ? (" — " + res[1]) : "")
+      showMsg("scanStatus", "Читаем слово " + (idx + 1) + " из " + slices.length + "...", "status-info");
+      Tesseract.recognize(slices[idx], "eng", {
+        tessedit_pageseg_mode: "6"
+      }).then(function(res) {
+        var item = cleanRecognizedChunk((res && res.data && res.data.text) ? res.data.text : "");
+        if (item && !seen[item]) {
+          seen[item] = true;
+          found.push(item);
+        }
+        idx++;
+        nextSlice();
+      }).catch(function() {
+        idx++;
+        nextSlice();
       });
+    }
+
+    nextSlice();
+  }
+
+  function renderDetectedPills() {
+    var box = document.getElementById("detectedBox");
+    var list = document.getElementById("detectedPills");
+    box.classList.remove("hidden");
+    list.innerHTML = "";
+    for (var i = 0; i < detectedList.length; i++) {
+      var span = document.createElement("span");
+      span.className = "pill";
+      span.innerHTML = detectedList[i] + ' <button type="button" data-idx="' + i + '">&#10005;</button>';
+      span.querySelector("button").onclick = function() {
+        var k = parseInt(this.getAttribute("data-idx"), 10);
+        detectedList.splice(k, 1);
+        renderDetectedPills();
+      };
+      list.appendChild(span);
+    }
+  }
+
+  function mapPosToRu(pos) {
+    var p = (pos || "").toLowerCase();
+    if (p === "verb") return "глагол";
+    if (p === "noun") return "сущ.";
+    if (p === "adjective") return "прил.";
+    if (p === "adverb") return "наречие";
+    return pos || "слово";
+  }
+
+  function makeA1Example(word, posRu) {
+    var w = word.toLowerCase();
+    if (posRu === "глагол") return "I can " + w + " very well.";
+    if (posRu === "сущ.") return "Look at this " + w + ".";
+    if (posRu === "прил.") return "This book is very " + w + ".";
+    return "I use "" + w + "" every day.";
+  }
+
+  function fetchWithTimeout(url, ms) {
+    return new Promise(function(resolve, reject) {
+      var timer = setTimeout(function() { reject(new Error("timeout")); }, ms);
+      fetch(url).then(function(r) {
+        clearTimeout(timer);
+        resolve(r);
+      }).catch(function(e) {
+        clearTimeout(timer);
+        reject(e);
+      });
+    });
+  }
+
+  function buildCardData(rawWord) {
+    var clean = rawWord.trim();
+    var key = clean.toLowerCase();
+    if (builtinLexicon[key]) {
+      return Promise.resolve({
+        word: clean,
+        phonetic: builtinLexicon[key].phonetic,
+        senses: JSON.parse(JSON.stringify(builtinLexicon[key].senses))
+      });
+    }
+
+    var cardObj = { word: clean, phonetic: "", senses: [] };
+    var transUrl = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(clean) + "&langpair=en|ru";
+    var dictUrl = "https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(clean);
+
+    var pTrans = fetchWithTimeout(transUrl, 4000).then(function(r) { return r.json(); }).then(function(d) {
+      var mainTr = (d && d.responseData && d.responseData.translatedText) ? d.responseData.translatedText.toLowerCase() : "";
+      var extraTrs = [];
+      if (mainTr && mainTr.toLowerCase() !== key) extraTrs.push(mainTr);
+      if (d && d.matches) {
+        for (var i = 0; i < d.matches.length; i++) {
+          var t = (d.matches[i].translation || "").toLowerCase().trim();
+          if (t && t !== key && extraTrs.indexOf(t) === -1 && extraTrs.length < 3) {
+            extraTrs.push(t);
+          }
+        }
+      }
+      return extraTrs;
+    }).catch(function() { return []; });
+
+    var pDict = fetchWithTimeout(dictUrl, 4000).then(function(r) { return r.json(); }).then(function(arr) {
+      if (!Array.isArray(arr) || !arr[0]) return null;
+      return arr[0];
+    }).catch(function() { return null; });
+
+    return Promise.all([pTrans, pDict]).then(function(res) {
+      var trList = res[0];
+      var entry = res[1];
+      if (entry && entry.phonetic) cardObj.phonetic = entry.phonetic;
+
+      if (entry && entry.meanings && entry.meanings.length) {
+        var posSeen = {};
+        for (var m = 0; m < entry.meanings.length; m++) {
+          var posRu = mapPosToRu(entry.meanings[m].partOfSpeech);
+          if (posSeen[posRu]) continue;
+          posSeen[posRu] = true;
+          var defs = entry.meanings[m].definitions || [];
+          var ex = (defs[0] && defs[0].example && defs[0].example.length <= 55) ? defs[0].example : makeA1Example(clean, posRu);
+          var trText = trList[cardObj.senses.length] || trList[0] || (defs[0] ? defs[0].definition : clean);
+          cardObj.senses.push({ pos: posRu, tr: trText, ex: ex });
+          if (cardObj.senses.length >= 3) break;
+        }
+      }
+
+      if (cardObj.senses.length === 0) {
+        if (trList.length > 0) {
+          for (var k = 0; k < trList.length; k++) {
+            cardObj.senses.push({ pos: "значение " + (k + 1), tr: trList[k], ex: makeA1Example(clean, "слово") });
+          }
+        } else {
+          cardObj.senses.push({ pos: "слово", tr: "(нажмите Изменить, чтобы вписать перевод)", ex: makeA1Example(clean, "слово") });
+        }
+      }
       return cardObj;
     });
-  });
-}
+  }
 
-function createCardsFromList(list, statusId) {
-  if (!list || list.length === 0) return;
-  showStatus(statusId, "⏳ Загружаем современные значения и примеры A1–A2 (" + list.length + " шт.)...", "status-info");
-  var promises = list.map(function(w) { return buildOneCard(w); });
-  Promise.all(promises).then(function(created) {
-    for (var i = created.length - 1; i >= 0; i--) {
-      cards.unshift(created[i]);
+  function createCardsFromArray(arr, statusId) {
+    if (!arr || arr.length === 0) return;
+    showMsg(statusId, "Создаём карточки (" + arr.length + ") со значениями и примерами A1–A2...", "status-info");
+    var tasks = [];
+    for (var i = 0; i < arr.length; i++) {
+      tasks.push(buildCardData(arr[i]));
     }
-    saveCards();
-    showStatus(statusId, "🎉 Создано карточек: " + created.length, "status-ok");
-    setTimeout(function() { switchTab("cards"); }, 500);
-  });
-}
+    Promise.all(tasks).then(function(newCards) {
+      for (var j = newCards.length - 1; j >= 0; j--) {
+        cards.unshift(newCards[j]);
+      }
+      saveCards();
+      showMsg(statusId, "Готово! Добавлено карточек: " + newCards.length, "status-ok");
+      setTimeout(function() { switchTab("cards"); }, 500);
+    });
+  }
 
-function speakWord(text) {
-  if (!("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  var u = new SpeechSynthesisUtterance(text);
-  u.lang = "en-US";
-  u.rate = 0.9;
-  window.speechSynthesis.speak(u);
-}
-
-function editFirstSense(idx) {
-  var cur = (cards[idx].senses && cards[idx].senses[0]) ? cards[idx].senses[0].tr : "";
-  var nt = prompt("Основной перевод для «" + cards[idx].word + "»:", cur);
-  if (nt !== null && nt.trim()) {
-    if (!cards[idx].senses || cards[idx].senses.length === 0) {
-      cards[idx].senses = [{ pos: "слово", tr: nt.trim(), ex: "" }];
-    } else {
-      cards[idx].senses[0].tr = nt.trim();
+  function parseManualText(txt) {
+    var normalized = txt.split(String.fromCharCode(13)).join(",").split(String.fromCharCode(10)).join(",").split(";").join(",");
+    var rawParts = normalized.split(",");
+    var out = [];
+    for (var i = 0; i < rawParts.length; i++) {
+      var item = rawParts[i].trim();
+      if (item) out.push(item);
     }
-    saveCards();
-    renderCards();
+    return out;
   }
-}
 
-function deleteCard(idx) {
-  cards.splice(idx, 1);
-  saveCards();
-  renderCards();
-}
-
-function clearAllCards() {
-  if (confirm("Удалить все карточки?")) {
-    cards = [];
-    saveCards();
-    renderCards();
+  function speakText(txt) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(txt);
+    u.lang = "en-US";
+    u.rate = 0.92;
+    window.speechSynthesis.speak(u);
   }
-}
 
-function renderCards() {
-  document.getElementById("cardsCount").textContent = cards.length;
-  var list = document.getElementById("cardsList");
-  if (cards.length === 0) {
-    list.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">Карточек пока нет. Вернитесь на главную, чтобы отсканировать или ввести слова.</div>';
-    return;
-  }
-  list.innerHTML = "";
-  for (var i = 0; i < cards.length; i++) {
-    var c = cards[i];
-    var div = document.createElement("div");
-    div.className = "word-item";
-    var sensesHtml = "";
-    var senses = c.senses || [];
-    for (var s = 0; s < senses.length; s++) {
-      sensesHtml +=
-        '<div class="sense-block">' +
-          '<div><span class="sense-pos">' + senses[s].pos + '</span><span class="sense-tr">' + senses[s].tr + '</span></div>' +
-          (senses[s].ex ? ('<div class="sense-ex">💬 ' + senses[s].ex + '</div>') : '') +
+  function renderCards() {
+    document.getElementById("cardsCount").textContent = cards.length;
+    var list = document.getElementById("cardsList");
+    if (cards.length === 0) {
+      list.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">Пока нет карточек. Вернитесь на главную и добавьте слова.</div>';
+      return;
+    }
+    list.innerHTML = "";
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      var div = document.createElement("div");
+      div.className = "word-item";
+      var sensesHtml = "";
+      for (var s = 0; s < c.senses.length; s++) {
+        var sn = c.senses[s];
+        sensesHtml += '<div class="sense-block"><div><span class="sense-pos">' + sn.pos + '</span><span class="sense-tr">' + sn.tr + '</span></div><div class="sense-ex">&#128172; ' + sn.ex + '</div></div>';
+      }
+      div.innerHTML =
+        '<div class="word-top"><div><span class="word-main">' + c.word + '</span><span class="word-phonetic">' + (c.phonetic || "") + '</span></div>' +
+        '<button type="button" class="btn btn-primary btn-sm speak-btn">&#128266;</button></div>' +
+        sensesHtml +
+        '<div class="word-actions">' +
+        '<button type="button" class="btn btn-secondary btn-sm add-sense-btn">&#10133; Добавить значение</button>' +
+        '<button type="button" class="btn btn-danger btn-sm del-btn">&#128465; Удалить</button>' +
         '</div>';
+
+      (function(idx, cardObj) {
+        div.querySelector(".speak-btn").onclick = function() { speakText(cardObj.word); };
+        div.querySelector(".add-sense-btn").onclick = function() {
+          var tr = prompt("Введите дополнительное значение на русском для «" + cardObj.word + "»:");
+          if (!tr) return;
+          var pos = prompt("Часть речи (глагол, сущ., прил.):", "глагол") || "значение";
+          var ex = prompt("Простой пример на английском (A1–A2):", makeA1Example(cardObj.word, pos)) || makeA1Example(cardObj.word, pos);
+          cards[idx].senses.push({ pos: pos.trim(), tr: tr.trim(), ex: ex.trim() });
+          saveCards();
+          renderCards();
+        };
+        div.querySelector(".del-btn").onclick = function() {
+          cards.splice(idx, 1);
+          saveCards();
+          renderCards();
+        };
+      })(i, c);
+
+      list.appendChild(div);
     }
-    var safeW = JSON.stringify(c.word).replace(/"/g, "&quot;");
-    div.innerHTML =
-      '<div class="word-top">' +
-        '<div><span class="word-main">' + c.word + '</span><span class="word-phonetic">' + (c.phonetic || "") + '</span></div>' +
-        '<button type="button" class="btn btn-primary btn-sm" onclick="speakWord(' + safeW + ')">🔊</button>' +
-      '</div>' +
-      sensesHtml +
-      '<div class="word-actions">' +
-        '<button type="button" class="btn btn-secondary btn-sm" onclick="editFirstSense(' + i + ')">✏️ Изменить перевод</button>' +
-        '<button type="button" class="btn btn-danger btn-sm" onclick="deleteCard(' + i + ')">🗑 Удалить</button>' +
-      '</div>';
-    list.appendChild(div);
   }
-}
 
-function renderStudy() {
-  var box = document.getElementById("studyContainer");
-  if (cards.length === 0) {
-    box.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">Сначала создайте карточки на главной странице.</div>';
-    return;
-  }
-  if (studyIndex >= cards.length) studyIndex = 0;
-  var c = cards[studyIndex];
-  var safeW = JSON.stringify(c.word).replace(/"/g, "&quot;");
-  var front = '<div style="font-size:28px;font-weight:800;">' + c.word + '</div>' +
-              '<div style="color:#64748b;margin-top:8px;">' + (c.phonetic || "Нажмите на карточку, чтобы увидеть все значения") + '</div>';
-
-  var backSenses = "";
-  var senses = c.senses || [];
-  for (var s = 0; s < senses.length; s++) {
-    backSenses += '<div style="text-align:left;margin-top:8px;padding:8px;background:#f8fafc;border-radius:8px;width:100%;">' +
-      '<span class="sense-pos">' + senses[s].pos + '</span><strong style="color:#1d4ed8;">' + senses[s].tr + '</strong>' +
-      (senses[s].ex ? ('<div style="font-size:12.5px;color:#475569;margin-top:3px;">' + senses[s].ex + '</div>') : '') +
-      '</div>';
-  }
-  var back = '<div style="font-size:20px;font-weight:800;color:#0f172a;margin-bottom:4px;">' + c.word + '</div>' + backSenses;
-
-  box.innerHTML =
-    '<div class="card">' +
-      '<div style="text-align:center;font-size:13px;color:#64748b;margin-bottom:8px;">Карточка ' + (studyIndex + 1) + ' из ' + cards.length + '</div>' +
-      '<div class="flashcard" onclick="studyFlipped=!studyFlipped;renderStudy();">' + (studyFlipped ? back : front) + '</div>' +
+  function renderStudy() {
+    var box = document.getElementById("studyBox");
+    if (cards.length === 0) {
+      box.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">Нет карточек для изучения.</div>';
+      return;
+    }
+    if (studyIdx >= cards.length) studyIdx = 0;
+    var c = cards[studyIdx];
+    var front = '<div style="font-size:28px;font-weight:800;">' + c.word + '</div><div style="color:#64748b;margin-top:8px;">' + (c.phonetic || "Нажмите, чтобы увидеть все значения") + '</div>';
+    var backList = "";
+    for (var s = 0; s < c.senses.length; s++) {
+      backList += '<div style="margin-bottom:8px;text-align:left;background:#f8fafc;padding:8px;border-radius:8px;width:100%;"><span class="sense-pos">' + c.senses[s].pos + '</span><b>' + c.senses[s].tr + '</b><div style="font-size:13px;color:#475569;margin-top:2px;">' + c.senses[s].ex + '</div></div>';
+    }
+    box.innerHTML =
+      '<div class="card"><div style="text-align:center;font-size:13px;color:#64748b;margin-bottom:8px;">Карточка ' + (studyIdx + 1) + ' из ' + cards.length + '</div>' +
+      '<div class="flashcard" id="flashArea">' + (studyFlipped ? backList : front) + '</div>' +
       '<div style="display:flex;gap:8px;margin-top:12px;">' +
-        '<button type="button" class="btn btn-secondary" onclick="speakWord(' + safeW + ')">🔊 Озвучить</button>' +
-        '<button type="button" class="btn btn-primary" onclick="studyIndex=(studyIndex+1)%cards.length;studyFlipped=false;renderStudy();">Дальше ➡</button>' +
-      '</div>' +
-    '</div>';
-}
+      '<button type="button" class="btn btn-secondary" id="studySpeakBtn">&#128266; Озвучить</button>' +
+      '<button type="button" class="btn btn-primary" id="studyNextBtn">Следующая &#10145;</button>' +
+      '</div></div>';
 
-function getAllTranslationsSummary(c) {
-  var list = [];
-  var senses = c.senses || [];
-  for (var i = 0; i < senses.length; i++) {
-    list.push(senses[i].tr + " (" + senses[i].pos + ")");
+    document.getElementById("flashArea").onclick = function() { studyFlipped = !studyFlipped; renderStudy(); };
+    document.getElementById("studySpeakBtn").onclick = function() { speakText(c.word); };
+    document.getElementById("studyNextBtn").onclick = function() { studyIdx++; studyFlipped = false; renderStudy(); };
   }
-  return list.join("; ");
-}
 
-function startQuiz() {
-  var box = document.getElementById("quizContainer");
-  if (cards.length === 0) {
-    box.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">Добавьте хотя бы 1 карточку на главной странице, чтобы начать задания.</div>';
-    return;
-  }
-  var type = document.getElementById("quizType").value;
-  var idx = Math.floor(Math.random() * cards.length);
-  currentQuizCard = cards[idx];
-  var trSummary = getAllTranslationsSummary(currentQuizCard);
+  function renderQuiz() {
+    var box = document.getElementById("quizBox");
+    if (cards.length === 0) {
+      box.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">Добавьте хотя бы одну карточку, чтобы начать задания.</div>';
+      return;
+    }
+    var mode = document.getElementById("quizMode").value;
+    currentQuizCard = cards[Math.floor(Math.random() * cards.length)];
+    var meaningsSummary = [];
+    for (var i = 0; i < currentQuizCard.senses.length; i++) {
+      meaningsSummary.push(currentQuizCard.senses[i].tr + " (" + currentQuizCard.senses[i].pos + ")");
+    }
 
-  if (type === "write_word") {
+    if (mode === "write_word") {
+      box.innerHTML =
+        '<div class="card">' +
+        '<div style="font-size:13px;color:#64748b;">Напишите слово или выражение по-английски:</div>' +
+        '<div style="font-size:20px;font-weight:700;color:#2563eb;margin:10px 0;">' + meaningsSummary.join("; ") + '</div>' +
+        '<input type="text" id="quizWordInput" placeholder="Введите по-английски...">' +
+        '<div id="quizFeedback" class="status-msg"></div>' +
+        '<button type="button" class="btn btn-primary" id="checkWordBtn">Проверить</button>' +
+        '<button type="button" class="btn btn-secondary" id="nextQuizBtn">Другое слово &#10145;</button>' +
+        '</div>';
+
+      document.getElementById("checkWordBtn").onclick = function() {
+        var ans = document.getElementById("quizWordInput").value.trim().toLowerCase();
+        if (ans === currentQuizCard.word.toLowerCase()) {
+          showMsg("quizFeedback", "Верно! " + currentQuizCard.word, "status-ok");
+          speakText(currentQuizCard.word);
+        } else {
+          showMsg("quizFeedback", "Неверно. Правильный ответ: " + currentQuizCard.word, "status-err");
+        }
+      };
+      document.getElementById("nextQuizBtn").onclick = renderQuiz;
+      return;
+    }
+
     box.innerHTML =
       '<div class="card">' +
-        '<div style="font-size:13px;color:#64748b;font-weight:600;">Задание 1: Напишите слово или выражение по-английски</div>' +
-        '<div style="margin:12px 0;padding:12px;background:#eff6ff;border-radius:10px;border-left:4px solid #2563eb;">' +
-          '<div style="font-size:18px;font-weight:700;color:#1e3a8a;">' + trSummary + '</div>' +
-        '</div>' +
-        '<input type="text" id="writeWordAns" placeholder="Введите по-английски..." autocomplete="off" autocapitalize="none">' +
-        '<div id="quizFeedback" class="status-msg"></div>' +
-        '<button type="button" class="btn btn-primary" onclick="checkWriteWord()">Проверить</button>' +
-        '<button type="button" class="btn btn-secondary" onclick="startQuiz()">Следующее задание ➡</button>' +
+      '<div style="font-size:13px;color:#64748b;">Составьте простое предложение уровня A1–A2 со словом:</div>' +
+      '<div style="font-size:24px;font-weight:800;color:#0f172a;margin:6px 0;">' + currentQuizCard.word + '</div>' +
+      '<div style="font-size:14px;color:#2563eb;margin-bottom:10px;">Значения: ' + meaningsSummary.join("; ") + '</div>' +
+      '<input type="text" id="quizSentInput" placeholder="Например: She can ' + currentQuizCard.word + '...">' +
+      '<div id="quizFeedback" class="status-msg"></div>' +
+      '<button type="button" class="btn btn-primary" id="checkSentBtn">Проверить грамматику</button>' +
+      '<button type="button" class="btn btn-secondary" id="nextQuizBtn">Следующее слово &#10145;</button>' +
       '</div>';
-  } else {
-    box.innerHTML =
-      '<div class="card">' +
-        '<div style="font-size:13px;color:#64748b;font-weight:600;">Задание 2: Составьте простое предложение уровня A1–A2</div>' +
-        '<div style="margin:10px 0;padding:10px 12px;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;">' +
-          '<div style="font-size:20px;font-weight:800;color:#0f172a;">' + currentQuizCard.word + '</div>' +
-          '<div style="font-size:14px;color:#2563eb;margin-top:2px;">' + trSummary + '</div>' +
-        '</div>' +
-        '<textarea id="sentenceAns" rows="2" placeholder="Например: I can ' + currentQuizCard.word + '." autocapitalize="sentences"></textarea>' +
-        '<div id="quizFeedback" class="status-msg"></div>' +
-        '<button type="button" class="btn btn-primary" onclick="checkSentence()">Проверить грамматику</button>' +
-        '<button type="button" class="btn btn-secondary" onclick="startQuiz()">Следующее задание ➡</button>' +
-      '</div>';
-  }
-}
 
-function checkWriteWord() {
-  var val = document.getElementById("writeWordAns").value.trim().toLowerCase().replace(/\s+/g, " ");
-  var target = currentQuizCard.word.trim().toLowerCase().replace(/\s+/g, " ");
-  if (val === target) {
-    showStatus("quizFeedback", "✅ Верно! " + currentQuizCard.word, "status-ok");
-    speakWord(currentQuizCard.word);
-  } else {
-    showStatus("quizFeedback", "❌ Неверно. Правильно: " + currentQuizCard.word, "status-err");
+    document.getElementById("checkSentBtn").onclick = function() {
+      var raw = document.getElementById("quizSentInput").value.trim();
+      if (!raw) {
+        showMsg("quizFeedback", "Введите предложение на английском.", "status-err");
+        return;
+      }
+      verifySentence(raw, currentQuizCard);
+    };
+    document.getElementById("nextQuizBtn").onclick = renderQuiz;
   }
-}
 
-function buildTargetForms(word) {
-  var w = word.toLowerCase().trim();
-  var forms = [w];
-  if (w.indexOf("do ") === 0) {
-    var rest = w.slice(3);
-    forms.push("does " + rest);
-    forms.push("did " + rest);
-    forms.push("doing " + rest);
-  } else if (w.indexOf(" ") === -1) {
-    forms.push(w + "s");
-    forms.push(w + "es");
-    forms.push(w + "ed");
-    forms.push(w + "ing");
+  function getWordForms(base) {
+    var w = base.toLowerCase().trim();
+    var forms = [w];
+    if (w.indexOf("do ") === 0) {
+      var rest = w.slice(3);
+      forms.push("does " + rest, "did " + rest, "doing " + rest);
+      return forms;
+    }
+    forms.push(w + "s", w + "es", w + "ed", w + "ing");
     if (w.slice(-1) === "y" && w.length > 2) {
       var stem = w.slice(0, -1);
-      forms.push(stem + "ies");
-      forms.push(stem + "ied");
+      forms.push(stem + "ies", stem + "ied");
     }
     if (w.slice(-1) === "e" && w.length > 2) {
-      forms.push(w.slice(0, -1) + "ing");
-      forms.push(w + "d");
+      var estem = w.slice(0, -1);
+      forms.push(estem + "ing", estem + "ed");
     }
-  }
-  return forms;
-}
-
-function analyzeGrammarLocal(sentence, targetWord) {
-  var raw = sentence.trim();
-  var clean = raw.replace(/[.!?]+$/g, "").trim();
-  var lower = clean.toLowerCase().replace(/\s+/g, " ");
-  var words = lower.split(" ");
-
-  if (words.length < 2) {
-    return "Предложение слишком короткое. Добавьте подлежащее и сказуемое (например: I can " + targetWord + ").";
+    if (w === "run") forms.push("runs", "ran", "running");
+    if (w === "fly") forms.push("flies", "flew", "flying");
+    if (w === "skip") forms.push("skips", "skipped", "skipping");
+    return forms;
   }
 
-  var forms = buildTargetForms(targetWord);
-  var hasTarget = false;
-  for (var i = 0; i < forms.length; i++) {
-    if (lower.indexOf(forms[i]) !== -1) {
-      hasTarget = true;
-      break;
+  function localGrammarCheck(sentence, cardObj) {
+    var clean = sentence.replace(/[.!?]+$/g, "").trim();
+    var lower = clean.toLowerCase();
+    var tokens = lower.split(/\s+/);
+
+    if (tokens.length < 2) {
+      return "Предложение слишком короткое. Добавьте подлежащее и глагол (например: I can " + cardObj.word + ").";
     }
-  }
-  if (!hasTarget) {
-    return "В предложении не использовано слово «" + targetWord + "» (или его форма).";
-  }
 
-  // 1. Конфликт вспомогательных do/does/did с модальными can/must/should/will
-  if (/(do|does|did|don't|dont|doesn't|doesnt|didn't|didnt)\s+(can|could|must|should|will|would)/.test(lower) ||
-      /(do|does|did)\s+(i|you|we|they|he|she|it)\s+(can|could|must|should|will|would)/.test(lower)) {
-    return "Ошибка с модальным глаголом: слова can / must / should / will не используются вместе с do / does / don't / doesn't. Для отрицания пишите: can't или cannot (например: He can't do a handstand).";
-  }
-
-  // 2. Отрицание через простое not без вспомогательного глагола (he not run, i not skip)
-  if (/(i|you|we|they)\s+not\s+[a-z]+/.test(lower)) {
-    return "Ошибка в отрицании: после I / you / we / they нужно писать don't (do not), а не просто «not».";
-  }
-  if (/(he|she|it)\s+not\s+[a-z]+/.test(lower)) {
-    return "Ошибка в отрицании: после he / she / it нужно писать doesn't (does not), а не просто «not».";
-  }
-
-  // 3. Отрицания don't / doesn't
-  if (/(he|she|it)\s+(don't|dont)/.test(lower)) {
-    return "Ошибка согласования: после he / she / it используется doesn't, а не don't.";
-  }
-  if (/(i|you|we|they)\s+(doesn't|doesnt)/.test(lower)) {
-    return "Ошибка согласования: после I / you / we / they используется don't, а не doesn't.";
-  }
-  if (/(dont|doesnt|cant|isnt|arent)/.test(lower)) {
-    return "Пропущен апостроф в отрицании (правильно: don't, doesn't, can't, isn't, aren't).";
-  }
-
-  // 4. Формы глагола to be (am / is / are)
-  if (/i\s+(is|are)/.test(lower)) {
-    return "Ошибка с глаголом to be: после местоимения I используется am (I am...), а не is / are.";
-  }
-  if (/(he|she|it)\s+(am|are)/.test(lower)) {
-    return "Ошибка с глаголом to be: после he / she / it используется is, а не am / are.";
-  }
-  if (/(you|we|they)\s+(am|is)/.test(lower)) {
-    return "Ошибка с глаголом to be: после you / we / they используется are, а не am / is.";
-  }
-
-  // 5. Настоящее простое время: окончание -s / -es после he / she / it
-  var baseVerb = targetWord.toLowerCase().trim();
-  if (baseVerb.indexOf("do ") === 0) {
-    var tail = baseVerb.slice(3);
-    var reDo = new RegExp("\b(he|she|it)\s+(always\s+|often\s+|usually\s+|sometimes\s+)?do\s+" + tail + "\b");
-    if (reDo.test(lower)) {
-      return "После he / she / it в Present Simple глагол do меняется на does: «He does " + tail + "».";
-    }
-  } else if (baseVerb.indexOf(" ") === -1) {
-    var re3rd = new RegExp("\b(he|she|it)\s+(always\s+|often\s+|usually\s+|sometimes\s+)?" + baseVerb + "\b");
-    if (re3rd.test(lower)) {
-      var sForm = (baseVerb.slice(-1) === "y" && baseVerb.length > 2) ? (baseVerb.slice(0, -1) + "ies") : (baseVerb + "s");
-      return "После he / she / it в Present Simple глагол получает окончание -s / -es: «" + sForm + "».";
-    }
-  }
-
-  // 6. Лишнее окончание -s после модальных глаголов или don't/doesn't
-  if (/(can|can't|cannot|must|should|will|don't|doesn't|didn't)\s+[a-z]+(s|es|ed)/.test(lower)) {
-    return "После can / must / should / will / don't / doesn't смысловой глагол ставится в начальной форме без окончаний -s / -ed.";
-  }
-
-  // 7. Прошедшее время со словом yesterday
-  if (/yesterday/.test(lower) && /(go|come|see|do|have|eat|drink|run|fly|walk|skip|carry)/.test(lower)) {
-    return "Со словом yesterday нужно прошедшее время (Past Simple): например, went, did, ran, walked, flew, carried.";
-  }
-
-  // 8. Артикль a перед гласной
-  if (/a\s+(apple|orange|egg|umbrella|elephant|hour|idea|animal)/.test(lower)) {
-    return "Перед словом, начинающимся с гласного звука, используется артикль an, а не a.";
-  }
-
-  return "";
-}
-
-function checkSentence() {
-  var val = document.getElementById("sentenceAns").value.trim();
-  if (!val) {
-    showStatus("quizFeedback", "⚠️ Сначала напишите предложение.", "status-err");
-    return;
-  }
-
-  var localErr = analyzeGrammarLocal(val, currentQuizCard.word);
-  if (localErr) {
-    showStatus("quizFeedback", "❌ " + localErr, "status-err");
-    return;
-  }
-
-  showStatus("quizFeedback", "⏳ Проверяем предложение...", "status-info");
-  var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-  var timer = controller ? setTimeout(function() { controller.abort(); }, 3000) : null;
-  var ltUrl = "https://api.languagetool.org/v2/check?language=en-US&text=" + encodeURIComponent(val);
-
-  fetch(ltUrl, controller ? { signal: controller.signal } : {})
-    .then(function(r) {
-      if (timer) clearTimeout(timer);
-      return r.json();
-    })
-    .then(function(data) {
-      var matches = (data && data.matches) ? data.matches : [];
-      var realErrors = [];
-      for (var i = 0; i < matches.length; i++) {
-        var ruleId = (matches[i].rule && matches[i].rule.id) ? matches[i].rule.id : "";
-        if (ruleId === "UPPERCASE_SENTENCE_START" || ruleId === "PUNCTUATION_PARAGRAPH_END") continue;
-        realErrors.push(matches[i]);
+    var forms = getWordForms(cardObj.word);
+    var hasTarget = false;
+    for (var i = 0; i < forms.length; i++) {
+      if (lower.indexOf(forms[i]) !== -1) {
+        hasTarget = true;
+        break;
       }
-      if (realErrors.length > 0) {
-        var first = realErrors[0];
-        var hint = (first.replacements && first.replacements[0]) ? (" Возможный вариант: «" + first.replacements[0].value + "».") : "";
-        showStatus("quizFeedback", "❌ Грамматическая/орфографическая ошибка: " + first.message + hint, "status-err");
-      } else {
-        showStatus("quizFeedback", "✅ Грамматически верно! Отличное предложение.", "status-ok");
-        speakWord(val);
+    }
+    if (!hasTarget) {
+      return "В предложении нет изучаемого слова «" + cardObj.word + "» (или его формы).";
+    }
+
+    if (/(he|she|it|i|you|we|they)\s+not/.test(lower)) {
+      return "Ошибка в отрицании: в английском не ставится просто «not» после подлежащего. Используйте «don't / doesn't» или «can't» (например: He doesn't run / He can't run).";
+    }
+
+    if (/(dont|doesnt|cant|isnt|arent|didnt|wont)/.test(lower)) {
+      return "В отрицании пропущен апостроф: пишите «don't», «doesn't», «can't», «isn't».";
+    }
+
+    if (/(does|doesn't|do|don't|did|didn't)\s+(can|could|must|should|will|would|may)/.test(lower)) {
+      return "Ошибка с модальным глаголом: «can / must / should / will» не используются вместе с «do / does / doesn't». Пишите: «He can't ...» или «Can he ...?».";
+    }
+
+    if (/(can|could|must|should|will|would|may)\s+(he|she|it|i|you|we|they)\s+/.test(lower) === false &&
+        /(can|could|must|should|will|would|may)\s+[a-z]+s/.test(lower)) {
+      var mMod = lower.match(/(can|could|must|should|will|would|may)\s+([a-z]+s)/);
+      if (mMod && mMod[2] !== "always" && mMod[2] !== "sometimes") {
+        return "После модального глагола «" + mMod[1] + "» смысловой глагол ставится в начальной форме без окончания -s.";
       }
-    })
-    .catch(function() {
-      if (timer) clearTimeout(timer);
-      showStatus("quizFeedback", "✅ Грамматически верно! (Проверено встроенным анализатором).", "status-ok");
-      speakWord(val);
+    }
+
+    if (/(he|she|it)\s+(don't|do)/.test(lower)) {
+      return "После «he / she / it» используется «doesn't» (или «does»), а не «don't / do».";
+    }
+
+    if (/(i|you|we|they)\s+(doesn't|does)/.test(lower)) {
+      return "После «I / you / we / they» используется «don't» (или «do»), а не «doesn't».";
+    }
+
+    if (/i\s+(is|are)/.test(lower)) {
+      return "С местоимением «I» используется форма «am» (I am...), а не «is / are».";
+    }
+
+    if (/(he|she|it)\s+(am|are)/.test(lower)) {
+      return "После «he / she / it» используется форма «is», а не «am / are».";
+    }
+
+    if (/(you|we|they)\s+(am|is)/.test(lower)) {
+      return "После «you / we / they» используется форма «are», а не «am / is».";
+    }
+
+    var baseLower = cardObj.word.toLowerCase();
+    var isVerbCard = false;
+    for (var s = 0; s < cardObj.senses.length; s++) {
+      if (cardObj.senses[s].pos === "глагол") isVerbCard = true;
+    }
+
+    if (isVerbCard && baseLower.indexOf(" ") === -1) {
+      var thirdPersonBare = new RegExp("\b(he|she|it)\s+(always\s+|often\s+|usually\s+)?" + baseLower + "\b");
+      if (thirdPersonBare.test(lower)) {
+        return "После «he / she / it» в Present Simple глагол получает окончание -s / -es (например: He walks / flies / carries / runs).";
+      }
+      var afterAuxWithS = new RegExp("\b(doesn't|don't|can|can't|cannot|will|must)\s+" + baseLower + "s\b");
+      if (afterAuxWithS.test(lower)) {
+        return "После «doesn't / don't / can» глагол используется без окончания -s: «" + baseLower + "».";
+      }
+    }
+
+    if (/yesterday/.test(lower) && /(go|walk|run|fly|skip|carry)/.test(lower)) {
+      return "Слово «yesterday» указывает на прошедшее время (Past Simple) — нужна вторая форма глагола (went, walked, ran, flew, skipped, carried).";
+    }
+
+    if (/a\s+[aeiou][a-z]+/.test(lower) && !/a\s+(user|university|uniform|one)/.test(lower)) {
+      return "Перед словом, начинающимся с гласного звука, ставится артикль «an», а не «a».";
+    }
+
+    return "";
+  }
+
+  function verifySentence(sentence, cardObj) {
+    showMsg("quizFeedback", "Проверяем грамматику...", "status-info");
+    var localErr = localGrammarCheck(sentence, cardObj);
+    if (localErr) {
+      showMsg("quizFeedback", "Есть ошибка: " + localErr, "status-err");
+      return;
+    }
+
+    var forApi = sentence.charAt(0).toUpperCase() + sentence.slice(1);
+    if (!/[.!?]$/.test(forApi)) forApi += ".";
+
+    var apiUrl = "https://api.languagetool.org/v2/check?language=en-US&text=" + encodeURIComponent(forApi);
+    fetchWithTimeout(apiUrl, 3000).then(function(r) { return r.json(); }).then(function(data) {
+      if (data && data.matches && data.matches.length > 0) {
+        var filtered = [];
+        for (var i = 0; i < data.matches.length; i++) {
+          var ruleId = (data.matches[i].rule && data.matches[i].rule.id) ? data.matches[i].rule.id : "";
+          if (ruleId.indexOf("UPPERCASE") === -1 && ruleId.indexOf("PUNCTUATION") === -1) {
+            filtered.push(data.matches[i]);
+          }
+        }
+        if (filtered.length > 0) {
+          var first = filtered[0];
+          var sug = (first.replacements && first.replacements[0]) ? (" Вариант исправления: «" + first.replacements[0].value + "».") : "";
+          showMsg("quizFeedback", "Найдена неточность: " + first.message + sug, "status-err");
+          return;
+        }
+      }
+      showMsg("quizFeedback", "Отлично! Предложение составлено грамматически верно.", "status-ok");
+      speakText(forApi);
+    }).catch(function() {
+      showMsg("quizFeedback", "Отлично! Базовая грамматика и использование слова верны.", "status-ok");
+      speakText(forApi);
     });
-}
-
-document.getElementById("photoInput").addEventListener("change", loadSelectedFile);
-document.getElementById("btnRecheckFile").addEventListener("click", loadSelectedFile);
-document.getElementById("btnScanPhoto").addEventListener("click", runPhotoOCR);
-document.getElementById("btnAddPill").addEventListener("click", function() {
-  var v = document.getElementById("addMoreInput").value.trim();
-  if (!v) return;
-  detectedWords.push(v);
-  document.getElementById("addMoreInput").value = "";
-  renderDetectedPills();
-});
-document.getElementById("btnBuildCards").addEventListener("click", function() {
-  createCardsFromList(detectedWords, "scanStatus");
-});
-document.getElementById("btnManualCreate").addEventListener("click", function() {
-  var list = splitManualText(document.getElementById("manualWordsInput").value);
-  if (list.length === 0) {
-    showStatus("manualStatus", "⚠️ Введите хотя бы одно слово.", "status-err");
-    return;
   }
-  createCardsFromList(list, "manualStatus");
-});
 
-var badge = document.getElementById("statusBadge");
-badge.textContent = "Активно ✅";
-badge.classList.add("ok");
+  document.getElementById("headerHomeBtn").onclick = function() { switchTab("scan"); };
+  document.getElementById("headerTitle").onclick = function() { switchTab("scan"); };
+  document.getElementById("cardsBackBtn").onclick = function() { switchTab("scan"); };
+  document.getElementById("cardsAddMoreBtn").onclick = function() { switchTab("scan"); };
+  document.getElementById("studyBackBtn").onclick = function() { switchTab("scan"); };
+  document.getElementById("quizBackBtn").onclick = function() { switchTab("scan"); };
+
+  document.getElementById("tab-scan").onclick = function() { switchTab("scan"); };
+  document.getElementById("tab-cards").onclick = function() { switchTab("cards"); };
+  document.getElementById("tab-study").onclick = function() { switchTab("study"); };
+  document.getElementById("tab-quiz").onclick = function() { switchTab("quiz"); };
+
+  document.getElementById("photoInput").onchange = function(e) {
+    if (e.target.files && e.target.files[0]) handleSelectedFile(e.target.files[0]);
+  };
+  document.getElementById("forceCheckBtn").onclick = function() {
+    var inp = document.getElementById("photoInput");
+    if (inp.files && inp.files[0]) handleSelectedFile(inp.files[0]);
+    else showMsg("scanStatus", "Сначала выберите файл через кнопку выше.", "status-err");
+  };
+
+  document.getElementById("rangeTop").oninput = updateCropOverlay;
+  document.getElementById("rangeBot").oninput = updateCropOverlay;
+  document.getElementById("presetBottom").onclick = function() {
+    document.getElementById("rangeTop").value = 80;
+    document.getElementById("rangeBot").value = 96;
+    updateCropOverlay();
+  };
+  document.getElementById("presetMid").onclick = function() {
+    document.getElementById("rangeTop").value = 35;
+    document.getElementById("rangeBot").value = 65;
+    updateCropOverlay();
+  };
+  document.getElementById("presetFull").onclick = function() {
+    document.getElementById("rangeTop").value = 0;
+    document.getElementById("rangeBot").value = 100;
+    updateCropOverlay();
+  };
+
+  document.getElementById("recognizeBtn").onclick = runRecognition;
+
+  document.getElementById("addPhraseBtn").onclick = function() {
+    var v = document.getElementById("addPhraseInput").value.trim().toLowerCase();
+    if (!v) return;
+    detectedList.push(v);
+    document.getElementById("addPhraseInput").value = "";
+    renderDetectedPills();
+  };
+
+  document.getElementById("createFromDetectedBtn").onclick = function() {
+    createCardsFromArray(detectedList, "scanStatus");
+  };
+
+  document.getElementById("createManualBtn").onclick = function() {
+    var raw = document.getElementById("manualInput").value.trim();
+    if (!raw) {
+      showMsg("manualStatus", "Введите хотя бы одно слово или выражение.", "status-err");
+      return;
+    }
+    var items = parseManualText(raw);
+    createCardsFromArray(items, "manualStatus");
+  };
+
+  document.getElementById("clearCardsBtn").onclick = function() {
+    if (confirm("Удалить все карточки?")) {
+      cards = [];
+      saveCards();
+      renderCards();
+    }
+  };
+
+  document.getElementById("quizMode").onchange = renderQuiz;
+
+  saveCards();
+  badge.textContent = "Активно ✅";
+  badge.className = "badge badge-ok";
+})();
 </script>
 </body>
 </html>
