@@ -3,1166 +3,1019 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>VocabSnap v47</title>
+<title>VocabSnap v48</title>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
-  :root {
-    --primary: #2563eb;
-    --primary-dark: #1d4ed8;
-    --bg: #f1f5f9;
-    --card: #ffffff;
-    --text: #0f172a;
-    --muted: #64748b;
-    --border: #cbd5e1;
-    --success: #16a34a;
-    --warn: #d97706;
-    --danger: #dc2626;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg); color: var(--text); padding-bottom: 78px;
-  }
-  header {
-    background: var(--primary); color: #fff; padding: 12px 14px;
-    display: flex; align-items: center; justify-content: space-between;
-    position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: #f3f6fb; color: #1e293b; padding-bottom: 76px; }
+  header { background: linear-gradient(135deg, #1d4ed8, #2563eb); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
   header h1 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
-  .badge {
-    font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-    background: var(--warn); color: #fff;
-  }
-  .badge.ok { background: var(--success); }
-  .container { max-width: 680px; margin: 0 auto; padding: 12px; }
-  .box {
-    background: var(--card); border-radius: 14px; padding: 14px;
-    margin-bottom: 12px; box-shadow: 0 1px 4px rgba(15,23,42,0.06);
-  }
-  h2 { margin: 0 0 10px; font-size: 16px; }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    border: none; border-radius: 10px; padding: 11px 14px; font-size: 14px; font-weight: 600;
-    cursor: pointer; background: var(--primary); color: #fff; transition: 0.15s;
-  }
+  .status-badge { background: #16a34a; color: #fff; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+  .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+  .card { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(15,23,42,0.06); border: 1px solid #e2e8f0; }
+  .btn { border: none; border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s; }
   .btn:active { transform: scale(0.98); }
-  .btn.full { width: 100%; }
-  .btn.sec { background: #e2e8f0; color: var(--text); }
-  .btn.sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
-  .btn.ok { background: var(--success); }
-  .btn.danger { background: #fee2e2; color: var(--danger); }
-  input[type="text"], textarea, select {
-    width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
-    border-radius: 10px; font-size: 15px; font-family: inherit; background: #fff;
-  }
-  input[type="range"] { width: 100%; margin: 4px 0 10px; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .crop-wrap {
-    position: relative; width: 100%; overflow: hidden; border-radius: 10px;
-    border: 1px solid var(--border); background: #0f172a; margin: 10px 0;
-  }
-  .crop-wrap img { display: block; width: 100%; height: auto; }
-  .crop-frame {
-    position: absolute; border: 2.5px solid #22c55e;
-    background: rgba(34, 197, 94, 0.14); pointer-events: none;
-    box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.48);
-  }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-  .chip {
-    display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px;
-    border-radius: 999px; border: 1.5px solid var(--primary); color: var(--primary);
-    background: #eff6ff; font-weight: 600; font-size: 14px;
-  }
-  .chip button {
-    border: none; background: none; color: var(--danger); font-weight: 700;
-    font-size: 15px; cursor: pointer; padding: 0 2px;
-  }
-  .status {
-    padding: 9px 12px; border-radius: 10px; font-size: 13px; margin: 8px 0;
-    background: #eff6ff; color: #1e40af; display: none;
-  }
-  .status.show { display: block; }
-  .status.err { background: #fef2f2; color: var(--danger); }
-  .status.ok { background: #f0fdf4; color: var(--success); }
-  .card-item {
-    border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 12px;
-    margin-bottom: 10px; background: #fff;
-  }
-  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .word-title { font-size: 18px; font-weight: 800; color: var(--primary-dark); }
-  .pos-tag {
-    display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase;
-    padding: 2px 7px; border-radius: 6px; background: #e0e7ff; color: #3730a3; margin-right: 6px;
-  }
-  .sense-block { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #e2e8f0; font-size: 14px; }
-  .ex-line { color: #334155; font-style: italic; margin-top: 3px; font-size: 13px; }
-  .nav {
-    position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: #fff;
-    border-top: 1px solid var(--border); display: flex; z-index: 60;
-  }
-  .nav button {
-    flex: 1; border: none; background: none; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 3px; font-size: 11px;
-    font-weight: 600; color: var(--muted); cursor: pointer;
-  }
-  .nav button.active { color: var(--primary); }
+  .btn-primary { background: #2563eb; color: #fff; width: 100%; font-size: 15px; padding: 12px; }
+  .btn-success { background: #16a34a; color: #fff; width: 100%; font-size: 15px; padding: 12px; }
+  .btn-outline { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 7px 11px; font-size: 13px; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-danger { background: #fee2e2; color: #dc2626; }
+  input[type="text"], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; outline: none; background: #fff; }
+  input[type="text"]:focus, select:focus, textarea:focus { border-color: #2563eb; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 10px 0; font-size: 12px; }
+  .sliders label { display: flex; flex-direction: column; gap: 2px; font-weight: 600; color: #475569; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; background: #eff6ff; border: 1px solid #93c5fd; color: #1e40af; padding: 6px 11px; border-radius: 999px; font-size: 14px; font-weight: 600; margin: 4px; }
+  .chip button { background: none; border: none; color: #dc2626; font-weight: bold; cursor: pointer; font-size: 15px; padding: 0 2px; }
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; padding: 6px 0; z-index: 30; }
+  .nav button { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: #64748b; cursor: pointer; padding: 4px 10px; font-weight: 600; }
+  .nav button.active { color: #2563eb; }
   .nav button span.ico { font-size: 20px; }
-  .tab { display: none; }
-  .tab.active { display: block; }
-  .grp-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-  .grp-pill {
-    padding: 6px 11px; border-radius: 999px; border: 1.5px solid var(--border);
-    background: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
-  }
-  .grp-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .flashcard {
-    min-height: 210px; border-radius: 16px; border: 2px solid var(--primary);
-    padding: 20px; text-align: center; display: flex; flex-direction: column;
-    justify-content: center; align-items: center; cursor: pointer; background: #fff;
-    margin: 12px 0;
-  }
-  .preview-strip {
-    max-width: 100%; border: 1px solid var(--border); border-radius: 8px; margin-top: 6px; display: none;
-  }
+  .hidden { display: none !important; }
+  .pos-tag { display: inline-block; background: #e0e7ff; color: #3730a3; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; margin-right: 6px; text-transform: uppercase; }
+  .sense-item { padding: 7px 0; border-bottom: 1px dashed #e2e8f0; }
+  .sense-item:last-child { border-bottom: none; }
+  .example-txt { color: #475569; font-size: 13px; font-style: italic; margin-top: 2px; }
+  .flashcard { background: #fff; border-radius: 16px; padding: 24px 18px; min-height: 210px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; border: 2px solid #bfdbfe; cursor: pointer; box-shadow: 0 4px 14px rgba(37,99,235,0.08); }
+  .group-pill { padding: 6px 12px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .group-pill.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .feedback { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14px; line-height: 1.4; }
+  .feedback.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .feedback.err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  canvas { max-width: 100%; border-radius: 10px; border: 1px solid #cbd5e1; display: block; margin: 8px auto; }
 </style>
 </head>
 <body>
 
 <header>
-  <h1 onclick="goTab('home')">📸 VocabSnap v47</h1>
-  <div id="appBadge" class="badge">Загрузка...</div>
+  <h1 onclick="switchTab('home')">📸 VocabSnap v48</h1>
+  <div class="row">
+    <button id="topHomeBtn" class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;" onclick="switchTab('home')">⬅ На главную</button>
+    <span class="status-badge">Активно ✅</span>
+  </div>
 </header>
 
 <div class="container">
-
-  <!-- TAB 1: HOME -->
-  <div id="tab-home" class="tab active">
-    <div class="box">
-      <h2>1. Фото со словами из учебника</h2>
-      <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhoto(event)">
-      <div class="row">
-        <button class="btn" onclick="document.getElementById('photoInput').click()">📷 Выбрать / сделать фото</button>
-        <button class="btn sec sm" id="rotBtn" style="display:none" onclick="rotatePhoto()">🔄 Повернуть 90°</button>
-      </div>
-
-      <div id="cropSection" style="display:none">
-        <div class="row" style="margin-top:10px">
-          <button class="btn sec sm" onclick="setPreset(0,100,0,100)">🖼 Весь кадр</button>
-          <button class="btn sec sm" onclick="setPreset(58,98,2,98)">🔤 Полоска внизу</button>
-          <button class="btn sec sm" onclick="setPreset(5,95,2,50)">📋 Левый столбик</button>
-          <button class="btn sec sm" onclick="setPreset(5,95,50,98)">📋 Правый столбик</button>
+  <!-- ГЛАВНАЯ -->
+  <div id="tab-home">
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:8px;">1. Фото страницы или списка слов</div>
+      <input type="file" id="imgInput" accept="image/*" style="margin-bottom:8px;">
+      <div id="cropControls" class="hidden">
+        <div class="row" style="margin-bottom:6px;">
+          <button class="btn btn-outline" onclick="setCropPreset('bottom')">🔤 Подписи внизу</button>
+          <button class="btn btn-outline" onclick="setCropPreset('full')">🖼 Весь кадр</button>
+          <button class="btn btn-outline" onclick="rotateImage()">🔄 Повернуть 90°</button>
         </div>
-        <div class="crop-wrap">
-          <img id="previewImg" alt="">
-          <div id="cropFrame" class="crop-frame"></div>
+        <canvas id="previewCanvas"></canvas>
+        <div class="sliders">
+          <label>Верх: <span id="vTop">0%</span><input type="range" id="cTop" min="0" max="90" value="0" oninput="drawPreview()"></label>
+          <label>Низ: <span id="vBot">100%</span><input type="range" id="cBot" min="10" max="100" value="100" oninput="drawPreview()"></label>
+          <label>Лево: <span id="vLeft">0%</span><input type="range" id="cLeft" min="0" max="90" value="0" oninput="drawPreview()"></label>
+          <label>Право: <span id="vRight">100%</span><input type="range" id="cRight" min="10" max="100" value="100" oninput="drawPreview()"></label>
         </div>
-        <div style="font-size:12px; color:var(--muted)">
-          Верх: <b id="vTop">10</b>% | Низ: <b id="vBot">90</b>% | Лево: <b id="vLeft">5</b>% | Право: <b id="vRight">95</b>%
-        </div>
-        <input type="range" id="rTop" min="0" max="95" value="10" oninput="updateFrame()">
-        <input type="range" id="rBot" min="5" max="100" value="90" oninput="updateFrame()">
-        <input type="range" id="rLeft" min="0" max="95" value="5" oninput="updateFrame()">
-        <input type="range" id="rRight" min="5" max="100" value="95" oninput="updateFrame()">
-
-        <button class="btn full" onclick="runOCR()">✨ Распознать слова и выражения</button>
-        <img id="cleanPreview" class="preview-strip" alt="">
-      </div>
-
-      <div id="ocrStatus" class="status"></div>
-
-      <div id="stagingArea" style="display:none; margin-top:12px">
-        <div style="font-size:13px; font-weight:700">Распознанные слова (уберите лишние крестиком):</div>
-        <div id="chipsBox" class="chips"></div>
-        <div class="row" style="margin-bottom:10px">
-          <input type="text" id="addStageWord" placeholder="Добавить или поправить слово..." style="flex:1">
-          <button class="btn sec" onclick="addStageManual()">+</button>
-        </div>
-        <div style="font-size:13px; font-weight:700; margin-bottom:4px">В какую группу добавить:</div>
-        <div class="row" style="margin-bottom:10px">
-          <select id="stageGroupSelect" style="flex:1" onchange="toggleNewGroupInput('stage')"></select>
-          <input type="text" id="stageNewGroup" placeholder="Название новой группы..." style="display:none; flex:1">
-        </div>
-        <button class="btn ok full" onclick="createCardsFromStage()">📥 Создать карточки</button>
+        <button class="btn btn-primary" id="ocrBtn" onclick="runOCR()">✨ Распознать слова с фото</button>
+        <div id="ocrStatus" style="font-size:13px;color:#2563eb;margin-top:6px;font-weight:600;"></div>
       </div>
     </div>
 
-    <div class="box">
-      <h2>2. Ручной ввод слов или списка</h2>
-      <textarea id="manualInput" rows="3" placeholder="Введите слово или несколько слов через запятую / с новой строки (например: book, pencil, skip)..."></textarea>
-      <div class="row" style="margin:8px 0">
-        <select id="manualGroupSelect" style="flex:1" onchange="toggleNewGroupInput('manual')"></select>
-        <input type="text" id="manualNewGroup" placeholder="Название новой группы..." style="display:none; flex:1">
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:8px;">2. Слова для добавления (или ввод вручную)</div>
+      <div id="chipsBox" style="min-height:24px;margin-bottom:8px;"></div>
+      <div class="row" style="margin-bottom:10px;">
+        <input type="text" id="manualWord" placeholder="Введите слово или фразу (напр. skip)..." style="flex:1;" onkeydown="if(event.key==='Enter')addManualChip()">
+        <button class="btn btn-outline" onclick="addManualChip()" style="padding:10px 14px;font-size:16px;">+</button>
       </div>
-      <div id="manualStatus" class="status"></div>
-      <button class="btn full" onclick="createCardsFromManual()">➕ Создать карточки из текста</button>
+      <div style="font-size:13px;font-weight:600;color:#475569;margin-bottom:4px;">Добавить в группу:</div>
+      <div class="row" style="margin-bottom:10px;">
+        <select id="targetGroupSelect" style="flex:1;" onchange="toggleNewGroupInput()"></select>
+        <input type="text" id="newGroupInput" placeholder="Название новой группы..." class="hidden" style="flex:1;">
+      </div>
+      <button class="btn btn-success" id="createCardsBtn" onclick="createCardsFromChips()">📥 Создать карточки</button>
+      <div id="createStatus" style="font-size:13px;color:#16a34a;margin-top:6px;font-weight:600;"></div>
     </div>
   </div>
 
-  <!-- TAB 2: CARDS -->
-  <div id="tab-cards" class="tab">
-    <div class="box">
-      <div class="row" style="justify-content:space-between; margin-bottom:8px">
-        <button class="btn sec sm" onclick="goTab('home')">⬅ На главную</button>
-        <button class="btn sm" onclick="refreshAllMissing()">🔄 Обновить переводы и примеры</button>
+  <!-- КАРТОЧКИ -->
+  <div id="tab-cards" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+        <button class="btn btn-outline" onclick="switchTab('home')">⬅ На главную</button>
+        <button class="btn btn-outline" id="refreshAllBtn" onclick="refreshAllCards()">🔄 Обновить переводы и примеры</button>
       </div>
-      <div class="row" style="margin-bottom:8px">
-        <button class="btn sec sm" onclick="createGroupPrompt()">➕ Новая группа</button>
-        <button class="btn sec sm" id="renameGrpBtn" style="display:none" onclick="renameActiveGroup()">✏️ Переименовать группу</button>
-      </div>
-      <div id="cardsGroupFilter" class="grp-pills"></div>
-      <div id="cardsStatus" class="status"></div>
-      <div id="cardsList"></div>
-    </div>
-  </div>
-
-  <!-- TAB 3: LEARN -->
-  <div id="tab-learn" class="tab">
-    <div class="box">
-      <div class="row" style="justify-content:space-between; margin-bottom:8px">
-        <button class="btn sec sm" onclick="goTab('home')">⬅ На главную</button>
-        <span id="learnCounter" style="font-size:13px; font-weight:700; color:var(--muted)">0 / 0</span>
-      </div>
-      <div style="font-size:12px; font-weight:700; color:var(--muted)">Выберите группы (можно несколько):</div>
-      <div id="learnGroupPills" class="grp-pills"></div>
-      <div id="flashcardArea"></div>
-      <div class="row" style="justify-content:space-between">
-        <button class="btn sec" onclick="prevLearn()">⬅ Назад</button>
-        <button class="btn" onclick="speakCurrentLearn()">🔊 Озвучить</button>
-        <button class="btn" onclick="nextLearn()">Дальше ➡</button>
+      <div id="groupFilterBar" class="row" style="margin-bottom:8px;"></div>
+      <div id="renameGroupBar" class="row hidden" style="margin-top:8px;padding-top:8px;border-top:1px solid #e2e8f0;">
+        <button class="btn btn-outline btn-sm" onclick="renameCurrentGroup()">✏️ Переименовать группу</button>
+        <button class="btn btn-outline btn-sm" onclick="createEmptyGroupPrompt()">➕ Новая группа</button>
       </div>
     </div>
+    <div id="cardsList"></div>
   </div>
 
-  <!-- TAB 4: PRACTICE -->
-  <div id="tab-practice" class="tab">
-    <div class="box">
-      <div class="row" style="justify-content:space-between; margin-bottom:8px">
-        <button class="btn sec sm" onclick="goTab('home')">⬅ На главную</button>
+  <!-- УЧИТЬ -->
+  <div id="tab-learn" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+        <button class="btn btn-outline" onclick="switchTab('home')">⬅ На главную</button>
+        <span id="learnCounter" style="font-size:13px;font-weight:700;color:#475569;"></span>
+      </div>
+      <div style="font-size:12px;font-weight:600;color:#64748b;margin-bottom:4px;">Выберите группы для повторения:</div>
+      <div id="learnGroupsBox" class="row" style="margin-bottom:6px;"></div>
+    </div>
+    <div id="learnArea"></div>
+  </div>
+
+  <!-- ЗАДАНИЯ -->
+  <div id="tab-practice" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+        <button class="btn btn-outline" onclick="switchTab('home')">⬅ На главную</button>
         <div class="row">
-          <button class="btn sec sm" onclick="selectAllPracticeGroups(true)">Все</button>
-          <button class="btn sec sm" onclick="selectAllPracticeGroups(false)">Снять</button>
+          <button class="btn btn-sm group-pill active" id="modeSpellBtn" onclick="setPracticeMode('spell')">✍️ Написать слово</button>
+          <button class="btn btn-sm group-pill" id="modeSentBtn" onclick="setPracticeMode('sentence')">💬 Предложение A1–A2</button>
         </div>
       </div>
-      <div style="font-size:12px; font-weight:700; color:var(--muted)">Группы для тренировки (можно несколько):</div>
-      <div id="practiceGroupPills" class="grp-pills"></div>
-      <div class="row" style="margin:10px 0">
-        <button class="btn sm" id="modeSpellBtn" onclick="setPracticeMode('spell')">✍️ 1. Написать слово</button>
-        <button class="btn sec sm" id="modeSentBtn" onclick="setPracticeMode('sentence')">📝 2. Составить предложение A1–A2</button>
-      </div>
-      <div id="practiceArea"></div>
+      <div style="font-size:12px;font-weight:600;color:#64748b;margin-bottom:4px;">Группы для заданий:</div>
+      <div id="practiceGroupsBox" class="row"></div>
     </div>
+    <div id="practiceArea"></div>
   </div>
-
 </div>
 
 <nav class="nav">
-  <button id="nav-home" class="active" onclick="goTab('home')"><span class="ico">🏠</span>Главная</button>
-  <button id="nav-cards" onclick="goTab('cards')"><span class="ico">🗂</span>Карточки</button>
-  <button id="nav-learn" onclick="goTab('learn')"><span class="ico">🧠</span>Учить</button>
-  <button id="nav-practice" onclick="goTab('practice')"><span class="ico">✍️</span>Задания</button>
+  <button id="nav-home" class="active" onclick="switchTab('home')"><span class="ico">🏠</span>Главная</button>
+  <button id="nav-cards" onclick="switchTab('cards')"><span class="ico">🗂</span>Карточки</button>
+  <button id="nav-learn" onclick="switchTab('learn')"><span class="ico">🧠</span>Учить</button>
+  <button id="nav-practice" onclick="switchTab('practice')"><span class="ico">✍️</span>Задания</button>
 </nav>
 
 <script>
-const STORAGE_KEY = 'vocabsnap_cards_v1';
-const GROUPS_KEY = 'vocabsnap_groups_v1';
-const DEFAULT_GROUP = 'Общие слова';
-
-let cards = [];
-let groups = [DEFAULT_GROUP];
-let stagedWords = [];
-let loadedImg = null;
-let imgRotation = 0;
-
-let activeCardsFilter = 'ALL';
-let learnSelectedGroups = new Set(['ALL']);
-let practiceSelectedGroups = new Set(['ALL']);
-let learnIndex = 0;
-let learnFlipped = false;
-let practiceMode = 'spell';
-let currentPracticeCard = null;
+const MASTER_KEY = "vocabsnap_master_db";
+const GROUPS_KEY = "vocabsnap_master_groups";
 
 const BUILTIN_DICT = {
   "skip": [
     { pos: "глагол", tr: "прыгать через скакалку; подпрыгивать", ex: "Children like to skip in the park." },
-    { pos: "глагол", tr: "пропускать, перескакивать", ex: "Do not skip this easy exercise." },
+    { pos: "глагол", tr: "пропускать", ex: "Do not skip breakfast in the morning." },
     { pos: "существительное", tr: "прыжок, подскок; пропуск", ex: "She walks with a happy skip." }
   ],
   "rollerblade": [
     { pos: "глагол", tr: "кататься на роликовых коньках", ex: "I can rollerblade very fast." },
-    { pos: "существительное", tr: "роликовый конёк", ex: "Put on your rollerblades before we go." }
+    { pos: "существительное", tr: "роликовый конёк", ex: "Put on your rollerblades." }
   ],
   "fly": [
-    { pos: "глагол", tr: "летать", ex: "A bird can fly high in the sky." },
-    { pos: "существительное", tr: "муха", ex: "A fly is on the window." }
+    { pos: "глагол", tr: "летать; запускать (змея)", ex: "A fly can fly." },
+    { pos: "существительное", tr: "муха", ex: "Look at that small fly on the table." }
   ],
   "do a handstand": [
-    { pos: "выражение", tr: "делать стойку на руках", ex: "My brother can do a handstand." }
+    { pos: "фраза", tr: "стоять на руках", ex: "He can do a handstand." }
   ],
   "walk": [
-    { pos: "глагол", tr: "ходить пешком, гулять", ex: "We walk to school every morning." },
-    { pos: "существительное", tr: "прогулка пешком", ex: "Let's go for a walk in the park." }
+    { pos: "глагол", tr: "ходить пешком, гулять", ex: "We walk to school every day." },
+    { pos: "существительное", tr: "прогулка", ex: "Let's go for a walk in the park." }
   ],
   "run": [
     { pos: "глагол", tr: "бегать, бежать", ex: "Dogs can run very fast." },
-    { pos: "существительное", tr: "пробежка, бег", ex: "He goes for a run every day." }
+    { pos: "существительное", tr: "пробежка, бег", ex: "I go for a short run every morning." }
   ],
   "carry": [
     { pos: "глагол", tr: "нести, носить", ex: "Please help me carry this heavy bag." }
   ],
+  "book": [
+    { pos: "существительное", tr: "книга", ex: "I read an interesting book every evening." },
+    { pos: "глагол", tr: "бронировать, заказывать", ex: "We can book tickets online." }
+  ],
+  "pencil": [
+    { pos: "существительное", tr: "карандаш", ex: "I write with a blue pencil." }
+  ],
   "sing": [
-    { pos: "глагол", tr: "петь", ex: "She likes to sing nice songs." }
+    { pos: "глагол", tr: "петь", ex: "Birds sing in the trees." }
   ],
   "jump": [
-    { pos: "глагол", tr: "прыгать", ex: "Frogs can jump very high." },
-    { pos: "существительное", tr: "прыжок", ex: "That was a big jump!" }
+    { pos: "глагол", tr: "прыгать", ex: "The cat can jump high." },
+    { pos: "существительное", tr: "прыжок", ex: "That was a very high jump." }
   ],
   "high": [
-    { pos: "наречие", tr: "высоко", ex: "The bird flies high." },
-    { pos: "прилагательное", tr: "высокий", ex: "This is a high tree." }
+    { pos: "прилагательное", tr: "высокий", ex: "This is a high tree." },
+    { pos: "наречие", tr: "высоко", ex: "She can jump very high." }
   ],
   "ride": [
-    { pos: "глагол", tr: "ездить верхом; кататься (на велосипеде)", ex: "I can ride a bike." },
-    { pos: "существительное", tr: "поездка; аттракцион", ex: "Let's go for a bike ride." }
+    { pos: "глагол", tr: "ехать верхом; кататься (на велосипеде)", ex: "He can ride a bike." },
+    { pos: "существительное", tr: "поездка, катание", ex: "We went for a bike ride." }
   ],
   "swim": [
     { pos: "глагол", tr: "плавать", ex: "Fish swim in the river." },
-    { pos: "существительное", tr: "плавание, заплыв", ex: "We go for a swim in summer." }
+    { pos: "существительное", tr: "плавание, заплыв", ex: "Let's go for a swim." }
   ],
   "climb": [
-    { pos: "глагол", tr: "лазать, взбираться", ex: "Cats can climb trees easily." }
+    { pos: "глагол", tr: "лазать, взбираться", ex: "Monkeys climb trees easily." }
   ],
   "play the guitar": [
-    { pos: "выражение", tr: "играть на гитаре", ex: "He can play the guitar well." }
-  ],
-  "book": [
-    { pos: "существительное", tr: "книга", ex: "I read an interesting book every evening." },
-    { pos: "глагол", tr: "бронировать, заказывать", ex: "We book tickets online." }
-  ],
-  "pencil": [
-    { pos: "существительное", tr: "карандаш", ex: "Take a pencil and draw a house." }
-  ],
-  "pen": [
-    { pos: "существительное", tr: "ручка", ex: "Write your name with a blue pen." }
-  ],
-  "bag": [
-    { pos: "существительное", tr: "сумка, рюкзак", ex: "Put your books into the bag." }
-  ],
-  "desk": [
-    { pos: "существительное", tr: "парта, письменный стол", ex: "My notebook is on the desk." }
+    { pos: "фраза", tr: "играть на гитаре", ex: "My friend can play the guitar." }
   ]
 };
 
-function loadState() {
+let cards = [];
+let customGroups = ["Общая"];
+let pendingChips = [];
+let currentGroupFilter = "ALL";
+let selectedLearnGroups = new Set(["ALL"]);
+let selectedPracticeGroups = new Set(["ALL"]);
+let learnIndex = 0;
+let learnFlipped = false;
+let practiceMode = "spell";
+let practiceIndex = 0;
+let loadedImg = null;
+let rotationDeg = 0;
+
+function migrateAndLoadStorage() {
+  let map = new Map();
+  let foundGroups = new Set(["Общая"]);
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) cards = JSON.parse(raw);
-    const rawG = localStorage.getItem(GROUPS_KEY);
-    if (rawG) groups = JSON.parse(rawG);
+    const savedG = JSON.parse(localStorage.getItem(GROUPS_KEY) || "[]");
+    if (Array.isArray(savedG)) savedG.forEach(g => { if (g && typeof g === "string") foundGroups.add(g); });
   } catch (e) {}
-  if (!Array.isArray(cards)) cards = [];
-  if (!Array.isArray(groups) || groups.length === 0) groups = [DEFAULT_GROUP];
-  cards.forEach(c => {
-    if (!c.group) c.group = DEFAULT_GROUP;
-    if (!groups.includes(c.group)) groups.push(c.group);
-  });
-  saveState();
-}
 
-function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
-  localStorage.setItem(GROUPS_KEY, JSON.stringify(groups));
-}
-
-function goTab(name) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + name).classList.add('active');
-  document.getElementById('nav-' + name).classList.add('active');
-  if (name === 'home') refreshGroupSelects();
-  if (name === 'cards') renderCardsTab();
-  if (name === 'learn') renderLearnTab();
-  if (name === 'practice') renderPracticeTab();
-}
-
-function refreshGroupSelects() {
-  ['stageGroupSelect', 'manualGroupSelect'].forEach(id => {
-    const sel = document.getElementById(id);
-    const prev = sel.value;
-    sel.innerHTML = groups.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('') +
-      `<option value="__NEW__">➕ Создать новую группу...</option>`;
-    if (prev && (groups.includes(prev) || prev === '__NEW__')) sel.value = prev;
-  });
-}
-
-function toggleNewGroupInput(prefix) {
-  const sel = document.getElementById(prefix + 'GroupSelect');
-  const inp = document.getElementById(prefix + 'NewGroup');
-  inp.style.display = sel.value === '__NEW__' ? 'block' : 'none';
-  if (sel.value === '__NEW__') inp.focus();
-}
-
-function resolveChosenGroup(prefix) {
-  const sel = document.getElementById(prefix + 'GroupSelect');
-  if (sel.value === '__NEW__') {
-    const val = document.getElementById(prefix + 'NewGroup').value.trim();
-    const gName = val || DEFAULT_GROUP;
-    if (!groups.includes(gName)) groups.push(gName);
-    document.getElementById(prefix + 'NewGroup').value = '';
-    document.getElementById(prefix + 'NewGroup').style.display = 'none';
-    refreshGroupSelects();
-    sel.value = gName;
-    return gName;
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k) continue;
+    try {
+      const raw = localStorage.getItem(k);
+      if (!raw || (raw[0] !== "[" && raw[0] !== "{")) continue;
+      const parsed = JSON.parse(raw);
+      const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.cards) ? parsed.cards : null);
+      if (!arr) continue;
+      arr.forEach(item => {
+        if (!item || typeof item !== "object") return;
+        const w = (item.word || item.term || item.en || "").trim();
+        if (!w) return;
+        const key = w.toLowerCase();
+        const grp = (item.group || item.folder || item.deck || "Общая").trim() || "Общая";
+        foundGroups.add(grp);
+        let senses = [];
+        if (Array.isArray(item.senses) && item.senses.length) {
+          senses = item.senses.map(s => ({
+            pos: s.pos || "слово",
+            tr: s.tr || s.meaning || s.ru || "",
+            ex: s.ex || s.example || ""
+          }));
+        } else if (item.translation || item.ru || item.meaning) {
+          senses = [{ pos: item.pos || "слово", tr: item.translation || item.ru || item.meaning, ex: item.example || "" }];
+        }
+        const existing = map.get(key);
+        if (!existing || (senses.length && (!existing.senses.length || existing.senses[0].tr.includes("уточняется")))) {
+          map.set(key, {
+            id: item.id || (Date.now() + Math.random()),
+            word: w,
+            group: grp,
+            senses: senses
+          });
+        }
+      });
+    } catch (e) {}
   }
-  return sel.value || DEFAULT_GROUP;
+
+  cards = Array.from(map.values());
+  customGroups = Array.from(foundGroups);
+  saveAll();
+}
+
+function saveAll() {
+  localStorage.setItem(MASTER_KEY, JSON.stringify(cards));
+  localStorage.setItem(GROUPS_KEY, JSON.stringify(customGroups));
+}
+
+function switchTab(tab) {
+  ["home", "cards", "learn", "practice"].forEach(t => {
+    document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+    document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+  });
+  document.getElementById("topHomeBtn").classList.toggle("hidden", tab === "home");
+  if (tab === "home") renderGroupDropdown();
+  if (tab === "cards") renderCardsTab();
+  if (tab === "learn") { renderGroupSelector("learnGroupsBox", selectedLearnGroups, renderLearnCard); renderLearnCard(); }
+  if (tab === "practice") { renderGroupSelector("practiceGroupsBox", selectedPracticeGroups, renderPracticeCard); renderPracticeCard(); }
+}
+
+function renderGroupDropdown() {
+  const sel = document.getElementById("targetGroupSelect");
+  sel.innerHTML = customGroups.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("") +
+    `<option value="__NEW__">➕ Создать новую группу...</option>`;
+  toggleNewGroupInput();
+}
+
+function toggleNewGroupInput() {
+  const sel = document.getElementById("targetGroupSelect");
+  const inp = document.getElementById("newGroupInput");
+  inp.classList.toggle("hidden", sel.value !== "__NEW__");
 }
 
 function esc(s) {
-  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
 
-function showStatus(id, msg, type) {
-  const el = document.getElementById(id);
-  el.textContent = msg;
-  el.className = 'status show' + (type ? ' ' + type : '');
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  u.rate = 0.92;
+  window.speechSynthesis.speak(u);
 }
 
-/* PHOTO & OCR */
-function handlePhoto(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(ev) {
+/* ФОТО И ОБРЕЗКА */
+document.getElementById("imgInput").addEventListener("change", e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
     const img = new Image();
-    img.onload = function() {
+    img.onload = () => {
       loadedImg = img;
-      imgRotation = 0;
-      renderRotatedPreview();
-      document.getElementById('cropSection').style.display = 'block';
-      document.getElementById('rotBtn').style.display = 'inline-flex';
-      updateFrame();
+      rotationDeg = 0;
+      document.getElementById("cropControls").classList.remove("hidden");
+      drawPreview();
     };
     img.src = ev.target.result;
   };
-  reader.readAsDataURL(file);
+  r.readAsDataURL(f);
+});
+
+function rotateImage() {
+  rotationDeg = (rotationDeg + 90) % 360;
+  drawPreview();
 }
 
-function rotatePhoto() {
-  if (!loadedImg) return;
-  imgRotation = (imgRotation + 90) % 360;
-  renderRotatedPreview();
-}
-
-function renderRotatedPreview() {
-  const c = document.createElement('canvas');
-  const ctx = c.getContext('2d');
-  if (imgRotation % 180 === 0) {
-    c.width = loadedImg.width; c.height = loadedImg.height;
+function setCropPreset(mode) {
+  if (mode === "bottom") {
+    document.getElementById("cTop").value = 60;
+    document.getElementById("cBot").value = 98;
+    document.getElementById("cLeft").value = 2;
+    document.getElementById("cRight").value = 98;
   } else {
-    c.width = loadedImg.height; c.height = loadedImg.width;
+    document.getElementById("cTop").value = 0;
+    document.getElementById("cBot").value = 100;
+    document.getElementById("cLeft").value = 0;
+    document.getElementById("cRight").value = 100;
+  }
+  drawPreview();
+}
+
+function getRotatedCanvas() {
+  const c = document.createElement("canvas");
+  const ctx = c.getContext("2d");
+  if (rotationDeg === 90 || rotationDeg === 270) {
+    c.width = loadedImg.height;
+    c.height = loadedImg.width;
+  } else {
+    c.width = loadedImg.width;
+    c.height = loadedImg.height;
   }
   ctx.translate(c.width / 2, c.height / 2);
-  ctx.rotate(imgRotation * Math.PI / 180);
+  ctx.rotate(rotationDeg * Math.PI / 180);
   ctx.drawImage(loadedImg, -loadedImg.width / 2, -loadedImg.height / 2);
-  document.getElementById('previewImg').src = c.toDataURL('image/jpeg', 0.92);
+  return c;
 }
 
-function setPreset(t, b, l, r) {
-  document.getElementById('rTop').value = t;
-  document.getElementById('rBot').value = b;
-  document.getElementById('rLeft').value = l;
-  document.getElementById('rRight').value = r;
-  updateFrame();
-}
+function drawPreview() {
+  if (!loadedImg) return;
+  const top = +document.getElementById("cTop").value;
+  const bot = Math.max(top + 5, +document.getElementById("cBot").value);
+  const left = +document.getElementById("cLeft").value;
+  const right = Math.max(left + 5, +document.getElementById("cRight").value);
+  document.getElementById("vTop").textContent = top + "%";
+  document.getElementById("vBot").textContent = bot + "%";
+  document.getElementById("vLeft").textContent = left + "%";
+  document.getElementById("vRight").textContent = right + "%";
 
-function updateFrame() {
-  let t = +document.getElementById('rTop').value;
-  let b = +document.getElementById('rBot').value;
-  let l = +document.getElementById('rLeft').value;
-  let r = +document.getElementById('rRight').value;
-  if (b <= t + 2) b = Math.min(100, t + 3);
-  if (r <= l + 2) r = Math.min(100, l + 3);
-  document.getElementById('vTop').textContent = t;
-  document.getElementById('vBot').textContent = b;
-  document.getElementById('vLeft').textContent = l;
-  document.getElementById('vRight').textContent = r;
-  const f = document.getElementById('cropFrame');
-  f.style.top = t + '%';
-  f.style.height = (b - t) + '%';
-  f.style.left = l + '%';
-  f.style.width = (r - l) + '%';
-}
+  const rot = getRotatedCanvas();
+  const prev = document.getElementById("previewCanvas");
+  const scale = Math.min(1, 560 / rot.width);
+  prev.width = rot.width * scale;
+  prev.height = rot.height * scale;
+  const ctx = prev.getContext("2d");
+  ctx.drawImage(rot, 0, 0, prev.width, prev.height);
 
-function fixOcrWord(w) {
-  let s = w.toLowerCase().replace(/[^a-z\s'-]/g, ' ').replace(/\s+/g, ' ').trim();
-  const map = {
-    'dimb': 'climb', 'playthe': 'play the', 'doa': 'do a',
-    'rollerbiade': 'rollerblade', 'lrollerblade': 'rollerblade',
-    'skil': 'skip', 'fy': 'fly', 'pensil': 'pencil'
-  };
-  Object.keys(map).forEach(k => {
-    s = s.replace(new RegExp('\\b' + k + '\\b', 'g'), map[k]);
-  });
-  return s.trim();
+  ctx.fillStyle = "rgba(15,23,42,0.45)";
+  const x1 = prev.width * left / 100, x2 = prev.width * right / 100;
+  const y1 = prev.height * top / 100, y2 = prev.height * bot / 100;
+  ctx.fillRect(0, 0, prev.width, y1);
+  ctx.fillRect(0, y2, prev.width, prev.height - y2);
+  ctx.fillRect(0, y1, x1, y2 - y1);
+  ctx.fillRect(x2, y1, prev.width - x2, y2 - y1);
+  ctx.strokeStyle = "#22c55e";
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
 }
 
 async function runOCR() {
-  const imgEl = document.getElementById('previewImg');
-  if (!imgEl.src) return;
-  showStatus('ocrStatus', '⏳ Выравниваем свет и читаем слова...', '');
-  try {
-    const tmp = new Image();
-    tmp.src = imgEl.src;
-    await new Promise(res => { tmp.onload = res; });
+  if (!loadedImg) return;
+  const st = document.getElementById("ocrStatus");
+  st.textContent = "⏳ Выравнивание света и чтение текста...";
+  const rot = getRotatedCanvas();
+  const top = +document.getElementById("cTop").value / 100;
+  const bot = Math.max(top + 0.05, +document.getElementById("cBot").value / 100);
+  const left = +document.getElementById("cLeft").value / 100;
+  const right = Math.max(left + 0.05, +document.getElementById("cRight").value / 100);
 
-    const t = +document.getElementById('rTop').value / 100;
-    const b = +document.getElementById('rBot').value / 100;
-    const l = +document.getElementById('rLeft').value / 100;
-    const r = +document.getElementById('rRight').value / 100;
+  const sx = Math.floor(rot.width * left);
+  const sy = Math.floor(rot.height * top);
+  const sw = Math.max(20, Math.floor(rot.width * (right - left)));
+  const sh = Math.max(20, Math.floor(rot.height * (bot - top)));
 
-    const sx = Math.floor(tmp.width * l);
-    const sy = Math.floor(tmp.height * t);
-    const sw = Math.max(10, Math.floor(tmp.width * (r - l)));
-    const sh = Math.max(10, Math.floor(tmp.height * (b - t)));
+  const targetW = Math.min(1500, Math.max(900, sw * 2));
+  const scale = targetW / sw;
+  const targetH = Math.round(sh * scale);
 
-    const scale = Math.min(2.4, Math.max(1.2, 1200 / sw));
-    const pad = 28;
-    const cw = Math.round(sw * scale) + pad * 2;
-    const ch = Math.round(sh * scale) + pad * 2;
+  const c = document.createElement("canvas");
+  c.width = targetW + 60;
+  c.height = targetH + 60;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(rot, sx, sy, sw, sh, 30, 30, targetW, targetH);
 
-    const canvas = document.createElement('canvas');
-    canvas.width = cw; canvas.height = ch;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, cw, ch);
-    ctx.drawImage(tmp, sx, sy, sw, sh, pad, pad, Math.round(sw * scale), Math.round(sh * scale));
-
-    // Auto-levels column normalization
-    const imgData = ctx.getImageData(pad, pad, Math.round(sw * scale), Math.round(sh * scale));
-    const d = imgData.data;
-    const w = imgData.width, h = imgData.height;
-    for (let x = 0; x < w; x++) {
-      let maxLum = 0;
-      for (let y = 0; y < h; y++) {
-        const i = (y * w + x) * 4;
-        const lum = 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2];
-        if (lum > maxLum) maxLum = lum;
-      }
-      const gain = maxLum > 40 ? 255 / maxLum : 1;
-      for (let y = 0; y < h; y++) {
-        const i = (y * w + x) * 4;
-        let v = (0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2]) * gain;
-        v = v < 155 ? Math.max(0, v * 0.55) : 255;
-        d[i] = d[i+1] = d[i+2] = v;
-      }
+  const imgData = ctx.getImageData(30, 30, targetW, targetH);
+  const d = imgData.data;
+  for (let x = 0; x < targetW; x++) {
+    let maxL = 120;
+    for (let y = 0; y < targetH; y++) {
+      const idx = (y * targetW + x) * 4;
+      const l = 0.299 * d[idx] + 0.587 * d[idx+1] + 0.114 * d[idx+2];
+      if (l > maxL) maxL = l;
     }
-    ctx.putImageData(imgData, pad, pad);
+    const gain = 250 / maxL;
+    for (let y = 0; y < targetH; y++) {
+      const idx = (y * targetW + x) * 4;
+      let v = (0.299 * d[idx] + 0.587 * d[idx+1] + 0.114 * d[idx+2]) * gain;
+      v = v > 185 ? 255 : Math.max(0, v * 0.75);
+      d[idx] = d[idx+1] = d[idx+2] = v;
+    }
+  }
+  ctx.putImageData(imgData, 30, 30);
 
-    const prevStrip = document.getElementById('cleanPreview');
-    prevStrip.src = canvas.toDataURL('image/png');
-    prevStrip.style.display = 'block';
-
-    const res = await Tesseract.recognize(canvas, 'eng');
-    const words = (res.data && res.data.words) ? res.data.words : [];
-    const valid = words.filter(item => {
-      const txt = fixOcrWord(item.text);
-      const bw = item.bbox.x1 - item.bbox.x0;
-      const bh = item.bbox.y1 - item.bbox.y0;
-      return txt.length >= 2 && item.confidence >= 30 && bh >= 10 && bw / bh < 14;
+  try {
+    const res = await Tesseract.recognize(c, "eng");
+    const words = (res.data.words || []).filter(w => {
+      const txt = w.text.replace(/[^a-zA-Z'-]/g, "").trim();
+      return txt.length >= 2 && w.confidence >= 30;
     });
+    const cleaned = extractPhrasesFromWords(words);
+    cleaned.forEach(w => addChip(w));
+    st.textContent = cleaned.length ? `✅ Найдено слов/фраз: ${cleaned.length}` : "⚠️ Слова не найдены — поправьте рамку или введите ниже.";
+  } catch (err) {
+    st.textContent = "⚠️ Ошибка чтения. Введите слова вручную ниже.";
+  }
+}
 
-    // Group words belonging to same label (close horizontally or stacked vertically)
-    const groupsBoxes = [];
-    valid.forEach(item => {
-      const box = {
-        text: fixOcrWord(item.text),
-        x0: item.bbox.x0, y0: item.bbox.y0,
-        x1: item.bbox.x1, y1: item.bbox.y1,
-        h: item.bbox.y1 - item.bbox.y0
-      };
-      let merged = false;
-      for (let g of groupsBoxes) {
-        const sameLine = Math.abs(g.y0 - box.y0) < g.h * 0.65 && (box.x0 - g.x1) >= -4 && (box.x0 - g.x1) < g.h * 0.85;
-        const stacked = (box.y0 - g.y1) >= -4 && (box.y0 - g.y1) < g.h * 1.1 && Math.abs((g.x0 + g.x1)/2 - (box.x0 + box.x1)/2) < Math.max(g.x1 - g.x0, box.x1 - box.x0) * 0.85;
-        if (sameLine || stacked) {
-          g.text = fixOcrWord(g.text + ' ' + box.text);
-          g.x0 = Math.min(g.x0, box.x0);
-          g.y0 = Math.min(g.y0, box.y0);
-          g.x1 = Math.max(g.x1, box.x1);
-          g.y1 = Math.max(g.y1, box.y1);
-          merged = true;
-          break;
+function fixOcrTypos(s) {
+  let t = s.toLowerCase().replace(/[^a-z\s'-]/g, " ").replace(/\s+/g, " ").trim();
+  const fixes = {
+    "dimb": "climb", "playthe": "play the", "playthe guitar": "play the guitar",
+    "doa": "do a", "doa handstand": "do a handstand", "skil": "skip",
+    "rollerbiade": "rollerblade", "lrollerblade": "rollerblade", "fy": "fly"
+  };
+  return fixes[t] || t;
+}
+
+function extractPhrasesFromWords(words) {
+  if (!words.length) return [];
+  const items = words.map(w => ({
+    text: w.text.replace(/[^a-zA-Z'-]/g, "").trim(),
+    x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1,
+    h: Math.max(10, w.bbox.y1 - w.bbox.y0)
+  })).filter(w => w.text.length >= 1);
+
+  items.sort((a, b) => a.x0 - b.x0);
+  const used = new Array(items.length).fill(false);
+  const phrases = [];
+
+  for (let i = 0; i < items.length; i++) {
+    if (used[i]) continue;
+    let group = [items[i]];
+    used[i] = true;
+    let changed = true;
+    while (changed) {
+      changed = false;
+      const gx0 = Math.min(...group.map(g => g.x0));
+      const gx1 = Math.max(...group.map(g => g.x1));
+      const gy0 = Math.min(...group.map(g => g.y0));
+      const gy1 = Math.max(...group.map(g => g.y1));
+      const avgH = group.reduce((s, g) => s + g.h, 0) / group.length;
+
+      for (let j = 0; j < items.length; j++) {
+        if (used[j]) continue;
+        const it = items[j];
+        const sameLine = Math.abs(it.y0 - gy0) < avgH * 0.6 && (it.x0 - gx1) > -5 && (it.x0 - gx1) < avgH * 0.65;
+        const secondLine = it.y0 >= gy1 - 4 && (it.y0 - gy1) < avgH * 1.1 && it.x0 < gx1 + avgH && it.x1 > gx0 - avgH;
+        if (sameLine || secondLine) {
+          group.push(it);
+          used[j] = true;
+          changed = true;
         }
       }
-      if (!merged) groupsBoxes.push(box);
-    });
+    }
+    group.sort((a, b) => (Math.abs(a.y0 - b.y0) > a.h * 0.5) ? (a.y0 - b.y0) : (a.x0 - b.x0));
+    const raw = fixOcrTypos(group.map(g => g.text).join(" "));
+    if (raw.length >= 2 && !phrases.includes(raw)) phrases.push(raw);
+  }
+  return phrases;
+}
 
-    stagedWords = [...new Set(groupsBoxes.map(g => g.text).filter(t => t.length >= 2))];
-    renderStagedChips();
-    document.getElementById('stagingArea').style.display = 'block';
-    refreshGroupSelects();
-    showStatus('ocrStatus', `✅ Найдено слов/фраз: ${stagedWords.length}. Проверьте список ниже.`, 'ok');
-  } catch (err) {
-    showStatus('ocrStatus', '⚠️ Не удалось прочитать фото. Попробуйте выделить строчку точнее.', 'err');
+function addManualChip() {
+  const inp = document.getElementById("manualWord");
+  const val = inp.value.trim();
+  if (!val) return;
+  val.split(/[,;
+]+/).forEach(part => addChip(part.trim()));
+  inp.value = "";
+}
+
+function addChip(word) {
+  const clean = word.replace(/\s+/g, " ").trim();
+  if (!clean) return;
+  if (!pendingChips.some(w => w.toLowerCase() === clean.toLowerCase())) {
+    pendingChips.push(clean);
+    renderChips();
   }
 }
 
-function renderStagedChips() {
-  const box = document.getElementById('chipsBox');
-  box.innerHTML = stagedWords.map((w, i) =>
-    `<span class="chip">${esc(w)} <button onclick="removeStaged(${i})">✕</button></span>`
-  ).join('');
+function removeChip(idx) {
+  pendingChips.splice(idx, 1);
+  renderChips();
 }
 
-function removeStaged(i) {
-  stagedWords.splice(i, 1);
-  renderStagedChips();
+function renderChips() {
+  const box = document.getElementById("chipsBox");
+  box.innerHTML = pendingChips.map((w, i) =>
+    `<span class="chip">${esc(w)} <button onclick="removeChip(${i})">×</button></span>`
+  ).join("");
 }
 
-function addStageManual() {
-  const inp = document.getElementById('addStageWord');
-  const val = fixOcrWord(inp.value);
-  if (val && !stagedWords.includes(val)) {
-    stagedWords.push(val);
-    renderStagedChips();
-  }
-  inp.value = '';
-}
-
-/* TRANSLATION & SMART EXAMPLES USING USER'S CARDS */
-function buildContextExample(word, pos, existingWords) {
+/* ПЕРЕВОДЫ И ПРИМЕРЫ ИЗ ВАШИХ КАРТОЧЕК */
+function buildContextExample(word, posHint) {
   const w = word.toLowerCase();
-  const nouns = existingWords.filter(x => x !== w && !x.includes(' ') && ['book','pencil','pen','bag','desk','ball','bike','guitar','tree','park','house','river','bus','cat','dog','apple'].includes(x));
-  const partner = nouns.length ? nouns[Math.floor(Math.random() * nouns.length)] : '';
-
-  if (pos.includes('сущ') || pos === 'noun') {
-    if (partner) return `I have a ${w} and a ${partner}.`;
-    return `This is my new ${w}.`;
+  const others = cards.map(c => c.word.toLowerCase()).filter(x => x !== w);
+  const nouns = others.filter(x => ["book","pencil","bike","guitar","ball","bag","cat","dog","tree","park","school","river","apple","desk","pen"].includes(x));
+  const pick = nouns[0] || "";
+  if (posHint && posHint.includes("сущ")) {
+    return pick ? `I have a ${w} and a ${pick}.` : `This is my new ${w}.`;
   }
-  if (pos.includes('прил') || pos === 'adjective') {
-    if (partner) return `Look at that ${w} ${partner}!`;
-    return `It is very ${w} today.`;
+  if (posHint && posHint.includes("прил")) {
+    return pick ? `Look at this ${w} ${pick}.` : `It is very ${w}.`;
   }
-  if (partner && ['carry','take','see','have','like','find','draw','clean'].includes(w)) {
-    return `I ${w} my ${partner} every day.`;
+  if (w.startsWith("do ") || w.startsWith("play ")) {
+    return `I can ${w} very well.`;
   }
-  return `I can ${w} very well.`;
+  return pick ? `I can ${w} near the ${pick}.` : `She can ${w} every day.`;
 }
 
-async function fetchWithTimeout(url, ms) {
+async function fetchWithTimeout(url, ms = 3500) {
   const ctrl = new AbortController();
   const id = setTimeout(() => ctrl.abort(), ms);
   try {
-    const res = await fetch(url, { signal: ctrl.signal });
+    const r = await fetch(url, { signal: ctrl.signal });
     clearTimeout(id);
-    return res;
+    return r;
   } catch (e) {
     clearTimeout(id);
     throw e;
   }
 }
 
-async function translateRu(text) {
-  // 1. Google Translate GTX endpoint (fast, no key, works reliably)
-  try {
-    const u1 = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&dt=bd&q=${encodeURIComponent(text)}`;
-    const r1 = await fetchWithTimeout(u1, 3500);
-    if (r1.ok) {
-      const data = await r1.json();
-      const results = [];
-      if (Array.isArray(data[1])) {
-        data[1].forEach(block => {
-          const posRaw = block[0] || '';
-          const posMap = { verb: 'глагол', noun: 'существительное', adjective: 'прилагательное', adverb: 'наречие' };
-          const pos = posMap[posRaw] || posRaw || 'слово';
-          const terms = Array.isArray(block[1]) ? block[1].slice(0, 3).join(', ') : '';
-          if (terms) results.push({ pos, tr: terms });
-        });
-      }
-      if (results.length > 0) return results;
-      if (Array.isArray(data[0]) && data[0][0] && data[0][0][0]) {
-        return [{ pos: text.includes(' ') ? 'выражение' : 'слово', tr: data[0][0][0].toLowerCase() }];
-      }
-    }
-  } catch (e) {}
-
-  // 2. MyMemory fallback
-  try {
-    const u2 = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|ru`;
-    const r2 = await fetchWithTimeout(u2, 3500);
-    if (r2.ok) {
-      const d2 = await r2.json();
-      const tr = d2.responseData && d2.responseData.translatedText;
-      if (tr && tr.toLowerCase() !== text.toLowerCase()) {
-        return [{ pos: text.includes(' ') ? 'выражение' : 'слово', tr: tr.toLowerCase() }];
-      }
-    }
-  } catch (e) {}
-
-  return null;
-}
-
-async function fetchDictExample(word) {
-  try {
-    const res = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`, 2800);
-    if (!res.ok) return null;
-    const data = await res.json();
-    const out = [];
-    if (Array.isArray(data) && data[0] && Array.isArray(data[0].meanings)) {
-      data[0].meanings.forEach(m => {
-        const exObj = (m.definitions || []).find(d => d.example && d.example.split(' ').length <= 11);
-        if (exObj) out.push({ pos: m.partOfSpeech, ex: exObj.example });
-      });
-    }
-    return out;
-  } catch (e) {
-    return null;
+async function lookupWordData(word) {
+  const key = word.toLowerCase().trim();
+  if (BUILTIN_DICT[key]) {
+    return JSON.parse(JSON.stringify(BUILTIN_DICT[key]));
   }
-}
-
-async function buildCardData(word, groupName, poolWords) {
-  const clean = word.trim().toLowerCase();
-  if (BUILTIN_DICT[clean]) {
-    const senses = BUILTIN_DICT[clean].map(s => ({ ...s }));
-    return { id: Date.now() + Math.random(), word: clean, group: groupName, senses };
-  }
-
-  const trList = await translateRu(clean);
-  const dictEx = !clean.includes(' ') ? await fetchDictExample(clean) : null;
 
   let senses = [];
-  if (trList && trList.length > 0) {
-    senses = trList.map((item, idx) => {
-      let ex = '';
-      if (dictEx && dictEx[idx]) ex = dictEx[idx].ex;
-      else ex = buildContextExample(clean, item.pos, poolWords);
-      return { pos: item.pos, tr: item.tr, ex };
+  let enExamples = [];
+
+  try {
+    const r = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(key)}`, 3000);
+    if (r.ok) {
+      const data = await r.json();
+      const meanings = data[0]?.meanings || [];
+      const posMap = { noun: "существительное", verb: "глагол", adjective: "прилагательное", adverb: "наречие" };
+      for (const m of meanings.slice(0, 3)) {
+        const ruPos = posMap[m.partOfSpeech] || m.partOfSpeech;
+        const defObj = m.definitions?.[0];
+        if (defObj?.example) enExamples.push({ pos: ruPos, ex: defObj.example });
+        senses.push({ pos: ruPos, tr: "", ex: defObj?.example || "" });
+      }
+    }
+  } catch (e) {}
+
+  let mainRu = "";
+  try {
+    const r2 = await fetchWithTimeout(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(key)}&langpair=en|ru`, 3500);
+    if (r2.ok) {
+      const d2 = await r2.json();
+      const matches = (d2.matches || [])
+        .map(m => (m.translation || "").trim().toLowerCase())
+        .filter(t => t && /[а-яё]/i.test(t) && t !== key && t.length < 45);
+      const uniqueRu = [...new Set(matches)].slice(0, 3);
+      mainRu = uniqueRu.join("; ") || (d2.responseData?.translatedText || "");
+    }
+  } catch (e) {}
+
+  if (!mainRu || !/[а-яё]/i.test(mainRu)) {
+    try {
+      const r3 = await fetchWithTimeout(`https://lingva.ml/api/v1/en/ru/${encodeURIComponent(key)}`, 3000);
+      if (r3.ok) {
+        const d3 = await r3.json();
+        if (d3.translation) mainRu = d3.translation;
+      }
+    } catch (e) {}
+  }
+
+  if (senses.length) {
+    senses.forEach((s, idx) => {
+      if (!s.tr) s.tr = mainRu || "современное значение (нажмите 🔄 для обновления)";
+      if (!s.ex || s.ex.length > 75) s.ex = buildContextExample(word, s.pos);
     });
   } else {
     senses = [{
-      pos: clean.includes(' ') ? 'выражение' : 'слово',
-      tr: 'перевод не загружен (нажмите 🔄)',
-      ex: buildContextExample(clean, 'слово', poolWords)
+      pos: "слово",
+      tr: mainRu || "перевод не загрузился (нажмите 🔄)",
+      ex: buildContextExample(word, "глагол")
     }];
   }
-
-  return { id: Date.now() + Math.random(), word: clean, group: groupName, senses };
+  return senses;
 }
 
-async function createCardsFromStage() {
-  if (!stagedWords.length) return;
-  const grp = resolveChosenGroup('stage');
-  showStatus('ocrStatus', '⏳ Подбираем значения и примеры уровня A1–A2...', '');
-  const pool = [...new Set([...cards.map(c => c.word), ...stagedWords])];
-  for (const w of stagedWords) {
-    const exists = cards.find(c => c.word === w);
-    if (exists) {
-      exists.group = grp;
+async function createCardsFromChips() {
+  if (!pendingChips.length) return;
+  const sel = document.getElementById("targetGroupSelect").value;
+  let grp = sel;
+  if (sel === "__NEW__") {
+    grp = document.getElementById("newGroupInput").value.trim() || "Новая группа";
+    if (!customGroups.includes(grp)) customGroups.push(grp);
+    renderGroupDropdown();
+    document.getElementById("targetGroupSelect").value = grp;
+    toggleNewGroupInput();
+  }
+
+  const btn = document.getElementById("createCardsBtn");
+  const st = document.getElementById("createStatus");
+  btn.disabled = true;
+  st.textContent = "⏳ Подбираем современные значения и примеры A1–A2...";
+
+  const toAdd = [...pendingChips];
+  pendingChips = [];
+  renderChips();
+
+  for (const w of toAdd) {
+    const senses = await lookupWordData(w);
+    const idx = cards.findIndex(c => c.word.toLowerCase() === w.toLowerCase());
+    if (idx >= 0) {
+      cards[idx].group = grp;
+      cards[idx].senses = senses;
     } else {
-      const card = await buildCardData(w, grp, pool);
-      cards.unshift(card);
+      cards.push({ id: Date.now() + Math.random(), word: w, group: grp, senses });
     }
   }
-  saveState();
-  stagedWords = [];
-  document.getElementById('stagingArea').style.display = 'none';
-  showStatus('ocrStatus', `✅ Карточки добавлены в группу «${grp}»!`, 'ok');
-  setTimeout(() => goTab('cards'), 500);
+
+  saveAll();
+  btn.disabled = false;
+  st.textContent = `✅ Готово! Добавлено в группу «${grp}»: ${toAdd.length}`;
 }
 
-async function createCardsFromManual() {
-  const raw = document.getElementById('manualInput').value;
-  const list = [...new Set(raw.split(/[\n,;]+/).map(s => fixOcrWord(s)).filter(Boolean))];
-  if (!list.length) {
-    showStatus('manualStatus', 'Введите хотя бы одно слово на английском.', 'err');
-    return;
-  }
-  const grp = resolveChosenGroup('manual');
-  showStatus('manualStatus', '⏳ Подбираем значения и примеры уровня A1–A2...', '');
-  const pool = [...new Set([...cards.map(c => c.word), ...list])];
-  for (const w of list) {
-    const exists = cards.find(c => c.word === w);
-    if (exists) {
-      exists.group = grp;
-    } else {
-      const card = await buildCardData(w, grp, pool);
-      cards.unshift(card);
-    }
-  }
-  saveState();
-  document.getElementById('manualInput').value = '';
-  showStatus('manualStatus', `✅ Добавлено в группу «${grp}»!`, 'ok');
-  setTimeout(() => goTab('cards'), 500);
-}
-
-/* CARDS TAB & GROUP MANAGEMENT */
+/* ВКЛАДКА КАРТОЧКИ */
 function renderCardsTab() {
-  const filterBox = document.getElementById('cardsGroupFilter');
-  const counts = {};
-  cards.forEach(c => { counts[c.group] = (counts[c.group] || 0) + 1; });
+  const bar = document.getElementById("groupFilterBar");
+  const allBtn = `<button class="group-pill ${currentGroupFilter==='ALL'?'active':''}" onclick="setGroupFilter('ALL')">Все (${cards.length})</button>`;
+  const grpBtns = customGroups.map(g => {
+    const cnt = cards.filter(c => c.group === g).length;
+    return `<button class="group-pill ${currentGroupFilter===g?'active':''}" onclick="setGroupFilter('${esc(g)}')">📁 ${esc(g)} (${cnt})</button>`;
+  }).join("");
+  bar.innerHTML = allBtn + grpBtns;
 
-  let pillsHtml = `<button class="grp-pill ${activeCardsFilter === 'ALL' ? 'active' : ''}" onclick="setCardsFilter('ALL')">Все (${cards.length})</button>`;
-  groups.forEach(g => {
-    pillsHtml += `<button class="grp-pill ${activeCardsFilter === g ? 'active' : ''}" onclick="setCardsFilter('${esc(g)}')">${esc(g)} (${counts[g] || 0})</button>`;
-  });
-  filterBox.innerHTML = pillsHtml;
+  const rBar = document.getElementById("renameGroupBar");
+  rBar.classList.remove("hidden");
 
-  document.getElementById('renameGrpBtn').style.display = activeCardsFilter !== 'ALL' ? 'inline-flex' : 'none';
+  const list = document.getElementById("cardsList");
+  const filtered = currentGroupFilter === "ALL" ? cards : cards.filter(c => c.group === currentGroupFilter);
 
-  const visible = activeCardsFilter === 'ALL' ? cards : cards.filter(c => c.group === activeCardsFilter);
-  const listEl = document.getElementById('cardsList');
-  if (!visible.length) {
-    listEl.innerHTML = '<div style="color:var(--muted); text-align:center; padding:20px">В этой группе пока нет карточек.</div>';
+  if (!filtered.length) {
+    list.innerHTML = `<div class="card" style="text-align:center;color:#64748b;">В этой группе пока нет карточек.</div>`;
     return;
   }
 
-  listEl.innerHTML = visible.map(c => {
-    const groupOptions = groups.map(g => `<option value="${esc(g)}" ${c.group === g ? 'selected' : ''}>${esc(g)}</option>`).join('');
+  list.innerHTML = filtered.map(c => {
     const sensesHtml = (c.senses || []).map(s => `
-      <div class="sense-block">
-        <span class="pos-tag">${esc(s.pos)}</span> <b>${esc(s.tr)}</b>
-        <div class="ex-line">💬 ${esc(s.ex)}</div>
+      <div class="sense-item">
+        <div><span class="pos-tag">${esc(s.pos)}</span><strong>${esc(s.tr)}</strong></div>
+        <div class="example-txt">«${esc(s.ex)}»</div>
       </div>
-    `).join('');
+    `).join("");
+
+    const opts = customGroups.map(g => `<option value="${esc(g)}" ${c.group===g?'selected':''}>${esc(g)}</option>`).join("");
 
     return `
-      <div class="card-item">
-        <div class="card-head">
-          <div>
-            <span class="word-title">${esc(c.word)}</span>
-            <button class="btn sec sm" onclick="speakText('${esc(c.word)}')">🔊</button>
-          </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+          <div style="font-size:19px;font-weight:800;color:#1e3a8a;">${esc(c.word)}</div>
           <div class="row">
-            <button class="btn sec sm" title="Обновить перевод и пример" onclick="refreshSingleCard(${c.id})">🔄</button>
-            <button class="btn danger sm" onclick="deleteCard(${c.id})">🗑</button>
+            <button class="btn btn-outline btn-sm" onclick="speak('${esc(c.word)}')">🔊</button>
+            <button class="btn btn-outline btn-sm" onclick="refreshSingleCard(${c.id})">🔄</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteCard(${c.id})">🗑</button>
           </div>
         </div>
-        <div class="row" style="margin-top:8px">
-          <span style="font-size:12px; color:var(--muted)">📁 Группа:</span>
-          <select style="padding:5px 8px; font-size:13px; width:auto; flex:1" onchange="moveCardToGroup(${c.id}, this.value)">
-            ${groupOptions}
-          </select>
+        <div style="margin-bottom:8px;">${sensesHtml}</div>
+        <div class="row" style="background:#f8fafc;padding:6px 8px;border-radius:8px;">
+          <span style="font-size:12px;font-weight:600;color:#475569;">📁 Группа:</span>
+          <select style="flex:1;padding:5px 8px;font-size:13px;" onchange="moveCardToGroup(${c.id}, this.value)">${opts}</select>
         </div>
-        ${sensesHtml}
       </div>
     `;
-  }).join('');
+  }).join("");
 }
 
-function setCardsFilter(g) {
-  activeCardsFilter = g;
+function setGroupFilter(g) {
+  currentGroupFilter = g;
   renderCardsTab();
 }
 
-function moveCardToGroup(cardId, newGroup) {
-  const c = cards.find(x => x.id === cardId);
+function moveCardToGroup(id, newGrp) {
+  const c = cards.find(x => x.id === id);
   if (c) {
-    c.group = newGroup;
-    saveState();
+    c.group = newGrp;
+    saveAll();
     renderCardsTab();
   }
 }
 
-function createGroupPrompt() {
-  const name = prompt('Введите название новой группы (например: Unit 6):');
-  if (!name) return;
-  const clean = name.trim();
-  if (clean && !groups.includes(clean)) {
-    groups.push(clean);
-    saveState();
-    refreshGroupSelects();
-    renderCardsTab();
+function renameCurrentGroup() {
+  if (currentGroupFilter === "ALL") {
+    alert("Сначала выберите конкретную группу сверху (нажмите на папку), чтобы переименовать её.");
+    return;
   }
-}
-
-function renameActiveGroup() {
-  if (activeCardsFilter === 'ALL') return;
-  const oldName = activeCardsFilter;
-  const next = prompt('Новое название для группы «' + oldName + '»:', oldName);
-  if (!next) return;
+  const next = prompt("Введите новое название группы:", currentGroupFilter);
+  if (!next || !next.trim() || next.trim() === currentGroupFilter) return;
   const clean = next.trim();
-  if (!clean || clean === oldName) return;
-  groups = groups.map(g => g === oldName ? clean : g);
-  groups = [...new Set(groups)];
-  cards.forEach(c => { if (c.group === oldName) c.group = clean; });
-  activeCardsFilter = clean;
-  saveState();
-  refreshGroupSelects();
+  cards.forEach(c => { if (c.group === currentGroupFilter) c.group = clean; });
+  customGroups = customGroups.map(g => g === currentGroupFilter ? clean : g);
+  customGroups = [...new Set(customGroups)];
+  currentGroupFilter = clean;
+  saveAll();
+  renderCardsTab();
+}
+
+function createEmptyGroupPrompt() {
+  const name = prompt("Название новой группы:");
+  if (!name || !name.trim()) return;
+  const clean = name.trim();
+  if (!customGroups.includes(clean)) customGroups.push(clean);
+  currentGroupFilter = clean;
+  saveAll();
   renderCardsTab();
 }
 
 function deleteCard(id) {
   cards = cards.filter(c => c.id !== id);
-  saveState();
+  saveAll();
   renderCardsTab();
 }
 
 async function refreshSingleCard(id) {
-  const idx = cards.findIndex(c => c.id === id);
-  if (idx === -1) return;
-  showStatus('cardsStatus', `⏳ Обновляем «${cards[idx].word}»...`, '');
-  const pool = cards.map(c => c.word);
-  cards[idx] = await buildCardData(cards[idx].word, cards[idx].group, pool);
-  saveState();
+  const c = cards.find(x => x.id === id);
+  if (!c) return;
+  c.senses = await lookupWordData(c.word);
+  saveAll();
   renderCardsTab();
-  showStatus('cardsStatus', '✅ Карточка обновлена!', 'ok');
 }
 
-async function refreshAllMissing() {
-  if (!cards.length) return;
-  showStatus('cardsStatus', '⏳ Обновляем переводы и примеры для всех карточек...', '');
-  const pool = cards.map(c => c.word);
-  for (let i = 0; i < cards.length; i++) {
-    cards[i] = await buildCardData(cards[i].word, cards[i].group, pool);
+async function refreshAllCards() {
+  const btn = document.getElementById("refreshAllBtn");
+  btn.textContent = "⏳ Обновляем...";
+  btn.disabled = true;
+  for (const c of cards) {
+    c.senses = await lookupWordData(c.word);
   }
-  saveState();
+  saveAll();
+  btn.textContent = "🔄 Обновить переводы и примеры";
+  btn.disabled = false;
   renderCardsTab();
-  showStatus('cardsStatus', '✅ Все карточки обновлены!', 'ok');
 }
 
-/* LEARN TAB (MULTI-GROUP) */
-function toggleMultiGroup(setObj, groupName, renderFn) {
-  if (groupName === 'ALL') {
-    setObj.clear();
-    setObj.add('ALL');
-  } else {
-    setObj.delete('ALL');
-    if (setObj.has(groupName)) setObj.delete(groupName);
-    else setObj.add(groupName);
-    if (setObj.size === 0) setObj.add('ALL');
-  }
-  renderFn();
-}
-
-function getFilteredBySet(setObj) {
-  if (setObj.has('ALL')) return cards;
-  return cards.filter(c => setObj.has(c.group));
-}
-
-function renderPillsHtml(setObj, fnName) {
-  let html = `<button class="grp-pill ${setObj.has('ALL') ? 'active' : ''}" onclick="${fnName}('ALL')">Все (${cards.length})</button>`;
-  groups.forEach(g => {
+/* МУЛЬТИВЫБОР ГРУПП ДЛЯ УЧИТЬ И ЗАДАНИЙ */
+function renderGroupSelector(boxId, selectedSet, onUpdate) {
+  const box = document.getElementById(boxId);
+  const isAll = selectedSet.has("ALL");
+  let html = `<button class="group-pill ${isAll?'active':''}" onclick="toggleMultiGroup('${boxId}','ALL')">Все группы (${cards.length})</button>`;
+  html += customGroups.map(g => {
     const cnt = cards.filter(c => c.group === g).length;
-    html += `<button class="grp-pill ${setObj.has(g) ? 'active' : ''}" onclick="${fnName}('${esc(g)}')">${setObj.has(g) ? '☑ ' : ''}${esc(g)} (${cnt})</button>`;
-  });
-  return html;
+    const act = !isAll && selectedSet.has(g);
+    return `<button class="group-pill ${act?'active':''}" onclick="toggleMultiGroup('${boxId}','${esc(g)}')">${act?'☑':'☐'} ${esc(g)} (${cnt})</button>`;
+  }).join("");
+  box.innerHTML = html;
 }
 
-function toggleLearnGroup(g) {
-  learnIndex = 0;
-  learnFlipped = false;
-  toggleMultiGroup(learnSelectedGroups, g, renderLearnTab);
+function toggleMultiGroup(boxId, grp) {
+  const set = boxId === "learnGroupsBox" ? selectedLearnGroups : selectedPracticeGroups;
+  if (grp === "ALL") {
+    set.clear();
+    set.add("ALL");
+  } else {
+    set.delete("ALL");
+    if (set.has(grp)) set.delete(grp); else set.add(grp);
+    if (set.size === 0) set.add("ALL");
+  }
+  if (boxId === "learnGroupsBox") {
+    learnIndex = 0; learnFlipped = false;
+    renderGroupSelector(boxId, set, renderLearnCard);
+    renderLearnCard();
+  } else {
+    practiceIndex = 0;
+    renderGroupSelector(boxId, set, renderPracticeCard);
+    renderPracticeCard();
+  }
 }
 
-function renderLearnTab() {
-  document.getElementById('learnGroupPills').innerHTML = renderPillsHtml(learnSelectedGroups, 'toggleLearnGroup');
-  const pool = getFilteredBySet(learnSelectedGroups);
-  const area = document.getElementById('flashcardArea');
+function getFilteredPool(set) {
+  if (set.has("ALL")) return cards;
+  return cards.filter(c => set.has(c.group));
+}
+
+/* УЧИТЬ */
+function renderLearnCard() {
+  const pool = getFilteredPool(selectedLearnGroups);
+  const area = document.getElementById("learnArea");
+  const cnt = document.getElementById("learnCounter");
   if (!pool.length) {
-    document.getElementById('learnCounter').textContent = '0 / 0';
-    area.innerHTML = '<div style="text-align:center; padding:30px; color:var(--muted)">Нет карточек в выбранных группах.</div>';
+    cnt.textContent = "0 / 0";
+    area.innerHTML = `<div class="card" style="text-align:center;">В выбранных группах нет карточек.</div>`;
     return;
   }
   if (learnIndex >= pool.length) learnIndex = 0;
   const c = pool[learnIndex];
-  document.getElementById('learnCounter').textContent = `${learnIndex + 1} / ${pool.length}`;
+  cnt.textContent = `${learnIndex + 1} / ${pool.length}`;
 
   if (!learnFlipped) {
     area.innerHTML = `
-      <div class="flashcard" onclick="flipLearn()">
-        <div style="font-size:12px; color:var(--muted); margin-bottom:8px">📁 ${esc(c.group)}</div>
-        <div style="font-size:28px; font-weight:800; color:var(--primary-dark)">${esc(c.word)}</div>
-        <div style="font-size:13px; color:var(--muted); margin-top:16px">Нажмите на карточку, чтобы увидеть все значения</div>
+      <div class="flashcard" onclick="learnFlipped=true;renderLearnCard();">
+        <div style="font-size:12px;color:#64748b;margin-bottom:8px;">📁 ${esc(c.group)} • Нажмите, чтобы увидеть все значения</div>
+        <div style="font-size:28px;font-weight:800;color:#1e3a8a;margin-bottom:14px;">${esc(c.word)}</div>
+        <button class="btn btn-outline" onclick="event.stopPropagation();speak('${esc(c.word)}')">🔊 Произнести</button>
       </div>
     `;
   } else {
     const sensesHtml = (c.senses || []).map(s => `
-      <div style="margin-bottom:8px; text-align:left; width:100%">
-        <span class="pos-tag">${esc(s.pos)}</span> <b>${esc(s.tr)}</b>
-        <div class="ex-line">💬 ${esc(s.ex)}</div>
+      <div class="sense-item" style="text-align:left;width:100%;">
+        <div><span class="pos-tag">${esc(s.pos)}</span><strong>${esc(s.tr)}</strong></div>
+        <div class="example-txt">«${esc(s.ex)}»</div>
       </div>
-    `).join('');
+    `).join("");
     area.innerHTML = `
-      <div class="flashcard" onclick="flipLearn()" style="align-items:flex-start">
-        <div style="font-size:18px; font-weight:800; color:var(--primary-dark); margin-bottom:10px">${esc(c.word)}</div>
+      <div class="flashcard" style="align-items:stretch;" onclick="learnFlipped=false;renderLearnCard();">
+        <div style="font-size:20px;font-weight:800;color:#1e3a8a;margin-bottom:8px;">${esc(c.word)}</div>
         ${sensesHtml}
       </div>
     `;
   }
+  area.innerHTML += `
+    <div class="row" style="margin-top:12px;justify-content:space-between;">
+      <button class="btn btn-outline" style="flex:1;" onclick="learnIndex=(learnIndex-1+${pool.length})%${pool.length};learnFlipped=false;renderLearnCard();">⬅ Назад</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="learnIndex=(learnIndex+1)%${pool.length};learnFlipped=false;renderLearnCard();">Следующая ➡</button>
+    </div>
+  `;
 }
 
-function flipLearn() { learnFlipped = !learnFlipped; renderLearnTab(); }
-function nextLearn() {
-  const pool = getFilteredBySet(learnSelectedGroups);
-  if (!pool.length) return;
-  learnIndex = (learnIndex + 1) % pool.length;
-  learnFlipped = false;
-  renderLearnTab();
-}
-function prevLearn() {
-  const pool = getFilteredBySet(learnSelectedGroups);
-  if (!pool.length) return;
-  learnIndex = (learnIndex - 1 + pool.length) % pool.length;
-  learnFlipped = false;
-  renderLearnTab();
-}
-function speakCurrentLearn() {
-  const pool = getFilteredBySet(learnSelectedGroups);
-  if (pool[learnIndex]) speakText(pool[learnIndex].word);
-}
-
-/* PRACTICE TAB (MULTI-GROUP + GRAMMAR CHECK) */
-function togglePracticeGroup(g) {
-  toggleMultiGroup(practiceSelectedGroups, g, renderPracticeTab);
-}
-
-function selectAllPracticeGroups(all) {
-  practiceSelectedGroups.clear();
-  if (all) practiceSelectedGroups.add('ALL');
-  else if (groups[0]) practiceSelectedGroups.add(groups[0]);
-  renderPracticeTab();
-}
-
+/* ЗАДАНИЯ */
 function setPracticeMode(m) {
   practiceMode = m;
-  document.getElementById('modeSpellBtn').className = m === 'spell' ? 'btn sm' : 'btn sec sm';
-  document.getElementById('modeSentBtn').className = m === 'sentence' ? 'btn sm' : 'btn sec sm';
-  renderPracticeTab();
+  document.getElementById("modeSpellBtn").classList.toggle("active", m === "spell");
+  document.getElementById("modeSentBtn").classList.toggle("active", m === "sentence");
+  renderPracticeCard();
 }
 
-function renderPracticeTab() {
-  document.getElementById('practiceGroupPills').innerHTML = renderPillsHtml(practiceSelectedGroups, 'togglePracticeGroup');
-  const pool = getFilteredBySet(practiceSelectedGroups);
-  const area = document.getElementById('practiceArea');
+function renderPracticeCard() {
+  const pool = getFilteredPool(selectedPracticeGroups);
+  const area = document.getElementById("practiceArea");
   if (!pool.length) {
-    area.innerHTML = '<div style="text-align:center; padding:24px; color:var(--muted)">Нет карточек в выбранных группах.</div>';
+    area.innerHTML = `<div class="card" style="text-align:center;">В выбранных группах нет карточек для заданий.</div>`;
     return;
   }
-  currentPracticeCard = pool[Math.floor(Math.random() * pool.length)];
-  const meanings = (currentPracticeCard.senses || []).map(s => `${s.tr} (${s.pos})`).join('; ');
+  if (practiceIndex >= pool.length) practiceIndex = 0;
+  const c = pool[practiceIndex];
+  const meanings = (c.senses || []).map(s => `${s.pos}: ${s.tr}`).join(" • ");
 
-  if (practiceMode === 'spell') {
+  if (practiceMode === "spell") {
     area.innerHTML = `
-      <div style="background:#f8fafc; padding:14px; border-radius:12px; margin-bottom:10px">
-        <div style="font-size:12px; color:var(--muted)">Напишите по-английски:</div>
-        <div style="font-size:17px; font-weight:700; margin-top:4px">${esc(meanings)}</div>
-      </div>
-      <input type="text" id="spellAns" placeholder="Введите слово или фразу на английском...">
-      <div id="practiceFeedback" class="status"></div>
-      <div class="row" style="margin-top:10px">
-        <button class="btn" style="flex:1" onclick="checkSpell()">Проверить</button>
-        <button class="btn sec" onclick="renderPracticeTab()">Следующее ➡</button>
+      <div class="card">
+        <div style="font-size:12px;color:#64748b;margin-bottom:4px;">Задание ${practiceIndex+1} из ${pool.length} • Напишите слово или фразу по-английски:</div>
+        <div style="font-size:17px;font-weight:700;margin:8px 0 12px;">${esc(meanings)}</div>
+        <input type="text" id="spellAns" placeholder="Введите английское слово..." onkeydown="if(event.key==='Enter')checkSpelling()">
+        <div class="row" style="margin-top:10px;">
+          <button class="btn btn-primary" style="flex:2;" onclick="checkSpelling()">Проверить</button>
+          <button class="btn btn-outline" style="flex:1;" onclick="practiceIndex=(practiceIndex+1)%${pool.length};renderPracticeCard();">Дальше ➡</button>
+        </div>
+        <div id="practiceFeedback"></div>
       </div>
     `;
   } else {
     area.innerHTML = `
-      <div style="background:#f8fafc; padding:14px; border-radius:12px; margin-bottom:10px">
-        <div style="font-size:12px; color:var(--muted)">Составьте простое предложение уровня A1–A2 со словом:</div>
-        <div style="font-size:20px; font-weight:800; color:var(--primary-dark); margin:4px 0">${esc(currentPracticeCard.word)}</div>
-        <div style="font-size:13px; color:#334155">${esc(meanings)}</div>
-      </div>
-      <input type="text" id="sentAns" placeholder="Например: He can ${esc(currentPracticeCard.word)}...">
-      <div id="practiceFeedback" class="status"></div>
-      <div class="row" style="margin-top:10px">
-        <button class="btn" style="flex:1" onclick="checkSentence()">Проверить грамматику</button>
-        <button class="btn sec" onclick="renderPracticeTab()">Другое слово ➡</button>
+      <div class="card">
+        <div style="font-size:12px;color:#64748b;margin-bottom:4px;">Задание ${practiceIndex+1} из ${pool.length} • Составьте простое предложение (уровень A1–A2):</div>
+        <div style="font-size:20px;font-weight:800;color:#1e3a8a;margin-top:4px;">${esc(c.word)}</div>
+        <div style="font-size:13px;color:#475569;margin-bottom:10px;">${esc(meanings)}</div>
+        <textarea id="sentAns" rows="2" placeholder="Например: He can ${esc(c.word)} in the park"></textarea>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn btn-primary" style="flex:2;" onclick="checkSentence()">Проверить грамматику</button>
+          <button class="btn btn-outline" style="flex:1;" onclick="practiceIndex=(practiceIndex+1)%${pool.length};renderPracticeCard();">Дальше ➡</button>
+        </div>
+        <div id="practiceFeedback"></div>
       </div>
     `;
   }
 }
 
-function checkSpell() {
-  const val = (document.getElementById('spellAns').value || '').trim().toLowerCase();
-  const target = currentPracticeCard.word.toLowerCase();
-  if (val === target) {
-    showStatus('practiceFeedback', `✅ Верно! «${currentPracticeCard.word}»`, 'ok');
-    speakText(currentPracticeCard.word);
+function checkSpelling() {
+  const pool = getFilteredPool(selectedPracticeGroups);
+  const c = pool[practiceIndex];
+  const ans = document.getElementById("spellAns").value.trim().toLowerCase();
+  const fb = document.getElementById("practiceFeedback");
+  if (!ans) return;
+  if (ans === c.word.toLowerCase()) {
+    speak(c.word);
+    fb.innerHTML = `<div class="feedback ok">✅ Верно! <strong>${esc(c.word)}</strong></div>`;
   } else {
-    showStatus('practiceFeedback', `❌ Неточно. Правильно: ${currentPracticeCard.word}`, 'err');
+    fb.innerHTML = `<div class="feedback err">❌ Не совсем. Правильный ответ: <strong>${esc(c.word)}</strong></div>`;
   }
 }
 
 function checkSentence() {
-  const raw = (document.getElementById('sentAns').value || '').trim();
-  if (!raw) {
-    showStatus('practiceFeedback', 'Введите предложение на английском.', 'err');
-    return;
-  }
-  const s = raw.toLowerCase().replace(/[.!?]+$/, '').trim();
-  const words = s.split(/\s+/);
-  const target = currentPracticeCard.word.toLowerCase();
-  const baseVerb = target.split(' ')[0];
+  const pool = getFilteredPool(selectedPracticeGroups);
+  const c = pool[practiceIndex];
+  const raw = document.getElementById("sentAns").value.trim();
+  const fb = document.getElementById("practiceFeedback");
+  if (!raw) return;
 
-  // Check if target word (or its -s/-es/-ing/ed form) is used
-  const forms = [target, target + 's', target + 'es', target + 'ing', target + 'ed'];
-  if (baseVerb.endsWith('y') && baseVerb.length > 2) {
-    forms.push(baseVerb.slice(0, -1) + 'ies');
-  }
-  if (baseVerb === 'do') forms.push(target.replace(/^do\b/, 'does'));
-  const hasWord = forms.some(f => s.includes(f));
-  if (!hasWord) {
-    showStatus('practiceFeedback', `⚠️ В предложении не использовано слово «${currentPracticeCard.word}».`, 'err');
-    return;
+  const s = raw.toLowerCase().replace(/[.,!?]+$/g, "").trim();
+  const target = c.word.toLowerCase();
+  const stem = target.split(" ")[0].replace(/y$/, "");
+  const errors = [];
+
+  if (!s.includes(target) && !(stem.length >= 3 && s.includes(stem))) {
+    errors.push(`В предложении не использовано изучаемое слово «${c.word}».`);
   }
 
-  if (words.length < 2) {
-    showStatus('practiceFeedback', '⚠️ Напишите полное предложение (например: подлежащее + глагол).', 'err');
-    return;
+  if (/(dont|doesnt|cant|isnt|arent|didnt|wont)/.test(s)) {
+    errors.push("В сокращениях с not нужен апостроф: don't, doesn't, can't, isn't.");
   }
 
-  // Grammar checks (A1-A2) without punctuation nitpicking
-  if (/\b(do|does|don't|doesn't|dont|doesnt)\s+(can|must|should|will)\b/.test(s)) {
-    showStatus('practiceFeedback', '❌ Ошибка: модальный глагол (can / must / will) не используется с do / does / doesn\'t. Пишите: "He can\'t..." или "He cannot...".', 'err');
-    return;
-  }
-  if (/\b(i|you|we|they|he|she|it)\s+not\b/.test(s)) {
-    showStatus('practiceFeedback', '❌ Ошибка в отрицании: после подлежащего нельзя ставить просто "not". Нужен вспомогательный глагол (don\'t / doesn\'t / can\'t / is not).', 'err');
-    return;
-  }
-  if (/\b(he|she|it)\s+(don't|dont)\b/.test(s)) {
-    showStatus('practiceFeedback', '❌ Ошибка: после he / she / it используется "doesn\'t", а не "don\'t".', 'err');
-    return;
-  }
-  if (/\b(i|you|we|they)\s+(doesn't|doesnt)\b/.test(s)) {
-    showStatus('practiceFeedback', '❌ Ошибка: после I / you / we / they используется "don\'t", а не "doesn\'t".', 'err');
-    return;
-  }
-  if (/\b(he|she|it)\s+am\b|\b(he|she|it)\s+are\b|\bi\s+(is|are)\b|\b(you|we|they)\s+(am|is)\b/.test(s)) {
-    showStatus('practiceFeedback', '❌ Ошибка в форме глагола to be: I am, he/she/it is, you/we/they are.', 'err');
-    return;
-  }
-  if (/\b(can|must|should|will|don't|doesn't|dont|doesnt)\s+[a-z]+s\b/.test(s) && !/\b(can|must|should|will)\s+(is|has|his|this|us|bus)\b/.test(s)) {
-    showStatus('practiceFeedback', '❌ Ошибка: после can / must / will / don\'t / doesn\'t глагол ставится в начальной форме без окончания -s.', 'err');
-    return;
-  }
-  // Third person singular -s check for action verbs
-  const isAction = (currentPracticeCard.senses || []).some(x => x.pos.includes('глагол') || x.pos.includes('выражение'));
-  if (isAction && new RegExp('\\b(he|she|it)\\s+' + baseVerb + '\\b').test(s) && !['can','must','will'].includes(baseVerb)) {
-    showStatus('practiceFeedback', `❌ Ошибка: после he / she / it в настоящем времени глагол получает окончание -s / -es (например: "He ${baseVerb === 'do' ? 'does' : baseVerb + 's'}...").`, 'err');
-    return;
-  }
-  if (/\byesterday\b/.test(s) && new RegExp('\\b(i|you|we|they|he|she|it)\\s+' + baseVerb + '\\b').test(s)) {
-    showStatus('practiceFeedback', '❌ Ошибка времени: слово "yesterday" указывает на прошедшее время (Past Simple), глагол нужно поставить в прошедшую форму.', 'err');
-    return;
+  if (/(he|she|it)\s+(don't|dont|do\s+not)/.test(s)) {
+    errors.push("После he / she / it в отрицании используется doesn't (does not), а не don't.");
   }
 
-  showStatus('practiceFeedback', '✅ Грамматически верно! Отличное предложение уровня A1–A2.', 'ok');
+  if (/(does|doesn't|doesnt|do|don't|dont)\s+(can|must|should|will)/.test(s) ||
+      /(do|does)\s+(he|she|it|you|we|they|i)\s+(can|must|should|will)/.test(s)) {
+    errors.push("Модальные глаголы (can, must, will, should) не сочетаются с do / does / don't / doesn't. Пишите: can't или cannot.");
+  }
+
+  if (/(i|you|we|they)\s+(doesn't|doesnt|does\s+not)/.test(s)) {
+    errors.push("После I / you / we / they используется don't, а не doesn't.");
+  }
+
+  if (/(he|she|it)\s+not\s+[a-z]+/.test(s)) {
+    errors.push("В английском отрицание не строится простым «not» после подлежащего. Используйте doesn't или can't.");
+  }
+
+  if (/(i|you|we|they)\s+not\s+[a-z]+/.test(s)) {
+    errors.push("Для отрицания после I / you / we / they нужен глагол don't или can't.");
+  }
+
+  if (/i\s+(is|are)/.test(s) || /(he|she|it)\s+(am|are)/.test(s) || /(you|we|they)\s+(am|is)/.test(s)) {
+    errors.push("Проверьте форму глагола to be: I am, he/she/it is, you/we/they are.");
+  }
+
+  if (/(can|must|will|should|doesn't|doesnt|don't|dont)\s+[a-z]+s/.test(s) && !/(this|is|as|us|bus)/.test(s)) {
+    errors.push("После can / must / will / doesn't / don't глагол ставится в начальной форме без окончания -s.");
+  }
+
+  const baseVerb = target.split(" ")[0];
+  const m3sg = s.match(new RegExp(`\b(he|she|it)\s+(${baseVerb})\b`));
+  if (m3sg && !["can","must","will","should","is","has","does"].includes(baseVerb)) {
+    const sForm = baseVerb.endsWith("y") && !/[aeiou]y$/.test(baseVerb) ? baseVerb.slice(0,-1) + "ies" :
+                  (/(s|sh|ch|x|o)$/.test(baseVerb) ? baseVerb + "es" : baseVerb + "s");
+    errors.push(`После he / she / it в Present Simple глагол получает окончание -s/-es: «${sForm}».`);
+  }
+
+  if (/yesterday/.test(s) && /(go|come|see|run|swim|sing|fly|ride|walk|skip|jump)/.test(s)) {
+    errors.push("Со словом yesterday нужно прошедшее время (Past Simple: went, ran, swam, walked и др.).");
+  }
+
+  if (errors.length) {
+    fb.innerHTML = `<div class="feedback err">⚠️ <strong>Найдены ошибки:</strong><br>• ${errors.join("<br>• ")}</div>`;
+  } else {
+    fb.innerHTML = `<div class="feedback ok">✅ Грамматически верно! Отличное предложение уровня A1–A2.</div>`;
+  }
 }
 
-function speakText(txt) {
-  if (!('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(txt);
-  u.lang = 'en-US';
-  u.rate = 0.92;
-  window.speechSynthesis.speak(u);
-}
-
-/* INIT */
-loadState();
-refreshGroupSelects();
-const badge = document.getElementById('appBadge');
-badge.textContent = 'Активно ✅';
-badge.classList.add('ok');
+migrateAndLoadStorage();
+renderGroupDropdown();
 </script>
 </body>
 </html>
